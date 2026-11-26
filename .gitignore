@@ -1,0 +1,30 @@
+# Gradle & Android
+*.iml
+.gradle/
+build/
+app/build/
+captures/
+.externalNativeBuild/
+.cxx/
+local.properties
+
+# IDE & OS
+.idea/
+.kotlin/
+.DS_Store
+*.bak
+
+# Node & Electron
+node_modules/
+macos-app/node_modules/
+macos-app/dist/
+
+# Large release binaries (uploaded as GitHub Release assets)
+release-outputs/
+skills/
+tools/
+tv-remote
+.cache/
+web-preview/.cache/
+macos-app/web/.cache/
+

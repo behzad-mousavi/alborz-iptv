@@ -1,0 +1,74 @@
+<p align="center">
+  <img src="assets/banner.png" alt="Alborz IPTV" width="100%" />
+</p>
+
+# Alborz IPTV 🏔️
+
+**Alborz IPTV** is a smart entertainment player crafted for both **Android TV / Google TV** and **macOS Desktop**, featuring Xtream Codes API integration, Live TV, Movies, Series with full episode management, and native 10-foot D-Pad remote navigation.
+
+---
+
+## 💡 Background & Motivation
+
+I built **Alborz IPTV** out of a personal need. After testing numerous IPTV players available on the Google Play Store, I found that virtually none offered a clean, ad-free, and truly remote-friendly experience—many suffered from cluttered interfaces, awkward navigation, sluggish performance, or poor series and episode tracking.
+
+Although mobile/TV development is outside my primary tech stack, I created this project to build the player I actually wanted to use: lightweight, fast, modern, and designed with first-class D-Pad navigation for television screens and desktop.
+
+---
+
+## 📺 Key Features
+
+- **Cross-Platform Support**:
+  - **Android TV / Google TV**: Native Leanback TV launcher integration, D-Pad remote navigation, hardware-accelerated playback.
+  - **macOS Desktop**: Native Electron desktop application packaged as Apple Silicon (`arm64`) and Intel (`x64`) DMG.
+- **Xtream Codes API Integration**:
+  - Quick multi-account switcher and secure login.
+  - Live TV streaming, Movies (VOD), and Series (TV Shows).
+- **Rich Series & Episode Experience**:
+  - Season tabs and individual episode selection with metadata and episode runtimes.
+  - Dedicated TV D-Pad 2D grid navigation for episodes and seasons.
+  - Resume watching progress tracking.
+- **Streamlined Smart TV Navigation**:
+  - 10-foot UI designed specifically for television screens.
+  - Light and Dark mode toggle.
+  - Fast search across channels, movies, and series.
+- **Brand & Logo**:
+  - Inspired by the iconic snow-capped peak of Mount Damavand in the Alborz mountain range.
+
+---
+
+## 🎮 Remote Control (Android TV D-Pad)
+
+| Remote Key | Action |
+| --- | --- |
+| **D-Pad Directional (↑ ↓ ← →)** | Navigate categories, content grid, seasons, and episodes |
+| **D-Pad Center / OK** | Select item / Play channel / Load season or episode |
+| **D-Pad UP / DOWN** *(In Player)* | Quick switch to Next / Previous Channel |
+| **Back / Esc** | Exit player / Dismiss modal / Return to content grid |
+
+---
+
+## 📦 Releases
+
+Pre-built binaries are available under [GitHub Releases](../../releases):
+- **Android TV APK**: `iptv.apk` (Install via Downloader app or ADB)
+- **macOS Apple Silicon**: `Alborz-IPTV-macos-arm64.dmg`
+- **macOS Intel**: `Alborz-IPTV-macos-x64.dmg`
+
+---
+
+## 🛠️ Build from Source
+
+### Android TV
+```bash
+./gradlew assembleDebug
+# Output at: app/build/outputs/apk/debug/app-debug.apk
+```
+
+### macOS Desktop
+```bash
+cd macos-app
+npm install
+npm run pack
+# Output at: macos-app/dist/
+```

@@ -1,0 +1,6 @@
+<resources>
+    <style name="Theme.IPTV" parent="android:Theme.Material.NoActionBar.Fullscreen">
+        <item name="android:windowBackground">@color/primary_dark</item>
+        <item name="android:colorBackground">@color/primary_dark</item>
+    </style>
+</resources>

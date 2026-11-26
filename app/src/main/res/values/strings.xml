@@ -1,0 +1,13 @@
+<resources>
+    <string name="app_name">Alborz IPTV</string>
+    <string name="login_title">Connect to Xtream Codes</string>
+    <string name="server_url">Server URL (e.g. http://example.com:8080)</string>
+    <string name="username">Username</string>
+    <string name="password">Password</string>
+    <string name="connect">Connect</string>
+    <string name="all_channels">All Channels</string>
+    <string name="no_channels">No channels found in this category.</string>
+    <string name="error_loading">Failed to load streams. Please check your credentials or server status.</string>
+    <string name="retry">Retry</string>
+    <string name="logout">Logout / Switch Account</string>
+</resources>
