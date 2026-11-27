@@ -28,17 +28,23 @@ function startServer(callback) {
 
 function startInternalServer(port, callback) {
   process.env.PORT = port.toString();
-  // Set working directory to web folder so all caches and assets resolve properly
+  try {
+    process.env.CACHE_DIR = path.join(app.getPath('userData'), 'cache');
+  } catch (e) {
+    process.env.CACHE_DIR = path.join(__dirname, 'web', '.cache');
+  }
   const webDir = path.join(__dirname, 'web');
   
-  // Require and start the server script
   try {
     process.chdir(webDir);
+  } catch (e) {}
+
+  try {
     require(path.join(webDir, 'server.js'));
-    console.log(`[IPTV macOS] Internal proxy server listening on port ${port}`);
+    console.log(`[Alborz IPTV] Internal proxy server listening on port ${port}`);
     setTimeout(callback, 300);
   } catch (err) {
-    console.error('[IPTV macOS] Failed to start internal proxy server:', err);
+    console.error('[Alborz IPTV] Failed to start internal proxy server:', err);
     callback();
   }
 }
@@ -50,7 +56,7 @@ function createWindow() {
     minWidth: 1024,
     minHeight: 640,
     title: 'Alborz IPTV',
-    icon: path.join(__dirname, 'icon.icns'),
+    icon: path.join(__dirname, process.platform === 'win32' ? 'icon.ico' : 'icon.icns'),
     backgroundColor: '#090d16',
     titleBarStyle: 'default',
     webPreferences: {

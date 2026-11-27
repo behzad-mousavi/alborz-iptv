@@ -4,7 +4,7 @@
 
 # Alborz IPTV 🏔️
 
-**Alborz IPTV** is a smart entertainment player crafted for both **Android TV / Google TV** and **macOS Desktop**, featuring Xtream Codes API integration, Live TV, Movies, Series with full episode management, and native 10-foot D-Pad remote navigation.
+**Alborz IPTV** is a smart entertainment player crafted for **Android TV / Google TV**, **macOS Desktop**, and **Windows Desktop**, featuring Xtream Codes API integration, Live TV, Movies, Series with full episode management, and native 10-foot D-Pad remote navigation.
 
 ---
 
@@ -21,6 +21,7 @@ Although mobile/TV development is outside my primary tech stack, I created this 
 - **Cross-Platform Support**:
   - **Android TV / Google TV**: Native Leanback TV launcher integration, D-Pad remote navigation, hardware-accelerated playback.
   - **macOS Desktop**: Native Electron desktop application packaged as Apple Silicon (`arm64`) and Intel (`x64`) DMG.
+  - **Windows Desktop**: Standalone desktop application packaged as both a Setup installer (`.exe`) and portable standalone package (`.zip`).
 - **Xtream Codes API Integration**:
   - Quick multi-account switcher and secure login.
   - Live TV streaming, Movies (VOD), and Series (TV Shows).
@@ -52,6 +53,8 @@ Although mobile/TV development is outside my primary tech stack, I created this 
 
 Pre-built binaries are available under [GitHub Releases](../../releases):
 - **Android TV APK**: `iptv.apk` (Install via Downloader app or ADB)
+- **Windows Setup Installer**: `Alborz-IPTV-Setup-1.0.0.exe`
+- **Windows Portable**: `Alborz-IPTV-windows-x64.zip`
 - **macOS Apple Silicon**: `Alborz-IPTV-macos-arm64.dmg`
 - **macOS Intel**: `Alborz-IPTV-macos-x64.dmg`
 
@@ -65,10 +68,15 @@ Pre-built binaries are available under [GitHub Releases](../../releases):
 # Output at: app/build/outputs/apk/debug/app-debug.apk
 ```
 
-### macOS Desktop
+### Desktop (macOS & Windows)
 ```bash
 cd macos-app
 npm install
-npm run pack
-# Output at: macos-app/dist/
+
+# Build macOS DMG packages (arm64 & x64)
+npm run pack:mac
+
+# Build Windows x64 package
+npm run pack:win
 ```
+

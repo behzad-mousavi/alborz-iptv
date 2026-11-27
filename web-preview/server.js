@@ -26,17 +26,18 @@ const HOP_BY_HOP_HEADERS = [
   'upgrade'
 ];
 
-const SERIES_CACHE_DIR = path.join(__dirname, '.cache', 'series');
+const CACHE_ROOT = process.env.CACHE_DIR || path.join(__dirname, '.cache');
+const SERIES_CACHE_DIR = path.join(CACHE_ROOT, 'series');
 if (!fs.existsSync(SERIES_CACHE_DIR)) {
   try { fs.mkdirSync(SERIES_CACHE_DIR, { recursive: true }); } catch (e) {}
 }
 
-const MOVIES_CACHE_DIR = path.join(__dirname, '.cache', 'movies');
+const MOVIES_CACHE_DIR = path.join(CACHE_ROOT, 'movies');
 if (!fs.existsSync(MOVIES_CACHE_DIR)) {
   try { fs.mkdirSync(MOVIES_CACHE_DIR, { recursive: true }); } catch (e) {}
 }
 
-const API_CACHE_DIR = path.join(__dirname, '.cache', 'api');
+const API_CACHE_DIR = path.join(CACHE_ROOT, 'api');
 if (!fs.existsSync(API_CACHE_DIR)) {
   try { fs.mkdirSync(API_CACHE_DIR, { recursive: true }); } catch (e) {}
 }
