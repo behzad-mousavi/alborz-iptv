@@ -2264,7 +2264,7 @@
     // COUNTRY FLAGS & COMPANY/APP LOGOS
     // -------------------------------------------------------------
     const COUNTRY_CODE_MAP = {
-      'IR': { code: 'ir', emoji: '🦁☀️', name: 'Iran (Lion and Sun)' },
+      'IR': { code: 'ir', emoji: '🇮🇷', name: 'Iran' },
       'AF': { code: 'af', emoji: '🇦🇫', name: 'Afghanistan' },
       'AFG': { code: 'af', emoji: '🇦🇫', name: 'Afghanistan' },
       'AL': { code: 'al', emoji: '🇦🇱', name: 'Albania' },
@@ -2353,7 +2353,7 @@
     };
 
     const COUNTRY_WORD_RULES = [
-      { match: /\b(iran|irani|irib|gem|persiana|persian|farsi)\b/i, code: 'ir', emoji: '🦁☀️', name: 'Iran (Lion and Sun)' },
+      { match: /\b(iran|irani|irib|gem|persiana|persian|farsi)\b/i, code: 'ir', emoji: '🇮🇷', name: 'Iran' },
       { match: /\b(afghanstan|afghanistan|afghan)\b/i, code: 'af', emoji: '🇦🇫', name: 'Afghanistan' },
       { match: /\b(albania|shqip)\b/i, code: 'al', emoji: '🇦🇱', name: 'Albania' },
       { match: /\b(algeria|algerie)\b/i, code: 'dz', emoji: '🇩🇿', name: 'Algeria' },
@@ -2453,9 +2453,6 @@
     ];
 
     function renderFlagHtml(country) {
-      if (country.code === 'ir') {
-        return `<span class="flag-icon-wrap" title="${escapeHtml(country.name || 'Iran (Lion and Sun)')}"><img class="flag-icon flag-lion-sun" src="/iran-lion-sun.svg" alt="🦁☀️" onerror="this.outerHTML='<span class=\\'flag-emoji\\'>🦁☀️</span>';" /></span>`;
-      }
       if (country.code === 'kurd') {
         return `<span class="flag-icon-wrap" title="${escapeHtml(country.name)}"><span class="flag-emoji">${country.emoji}</span></span>`;
       }

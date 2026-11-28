@@ -7,8 +7,8 @@
   "scripts": {
     "start": "electron .",
     "pack": "npm run pack:all",
-    "pack:mac": "npx @electron/packager . \"Alborz IPTV\" --platform=darwin --arch=arm64,x64 --icon=icon.icns --out=dist --overwrite",
-    "pack:win": "npx @electron/packager . \"Alborz IPTV\" --platform=win32 --arch=x64 --icon=icon.ico --out=dist --overwrite",
+    "pack:mac": "npx @electron/packager . \"Alborz IPTV\" --platform=darwin --arch=arm64,x64 --icon=icon --out=dist --overwrite",
+    "pack:win": "npx @electron/packager . \"Alborz IPTV\" --platform=win32 --arch=x64 --icon=icon --out=dist --overwrite",
     "pack:all": "npm run pack:mac && npm run pack:win"
   },
   "keywords": ["iptv", "smart-tv", "player"],
