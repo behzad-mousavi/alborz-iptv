@@ -2009,13 +2009,10 @@
 
       const savedGuest = localStorage.getItem('iptv_is_guest');
 
-      // 3. If user has saved accounts, use them!
+      // 3. If user has saved accounts, load their configured playlist!
       if (accounts.length > 0) {
-        if (savedGuest === 'true') {
-          isGuestMode = true;
-        } else {
-          isGuestMode = false;
-        }
+        isGuestMode = false;
+        localStorage.removeItem('iptv_is_guest');
         if (activeAccountIndex >= accounts.length) activeAccountIndex = 0;
         document.getElementById('screen-login').classList.remove('active');
         document.getElementById('screen-browse').classList.add('active');
@@ -2063,14 +2060,17 @@
         let host = 'IPTV Server';
         try { host = new URL(item.server).hostname; } catch(e){}
         div.innerHTML = `
-          <div>
-            <div class="name">${escapeHtml(item.name)}</div>
-            <div class="meta">${escapeHtml(item.user)} • ${host}</div>
+          <div style="flex: 1; min-width: 0;">
+            <div class="name" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${escapeHtml(item.name)}</div>
+            <div class="meta" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${escapeHtml(item.user)} • ${host}</div>
           </div>
-          ${accounts.length > 1 ? `<i class="fa-solid fa-trash" style="font-size: 11px; opacity: 0.6; padding: 4px;" onclick="deleteAccount(event, ${idx})"></i>` : ''}
+          <div style="display: flex; align-items: center; gap: 8px; flex-shrink: 0;">
+            <i class="fa-solid fa-pen" title="Edit credentials" style="font-size: 11px; opacity: 0.7; padding: 4px; cursor: pointer;" onclick="editAccount(event, ${idx})"></i>
+            <i class="fa-solid fa-trash" title="Delete playlist" style="font-size: 11px; opacity: 0.7; padding: 4px; cursor: pointer;" onclick="deleteAccount(event, ${idx})"></i>
+          </div>
         `;
         div.onclick = (e) => {
-          if (e.target.classList.contains('fa-trash')) return;
+          if (e.target.closest('.fa-trash') || e.target.closest('.fa-pen')) return;
           isGuestMode = false;
           localStorage.removeItem('iptv_is_guest');
           selectAccount(idx);
@@ -2117,26 +2117,54 @@
     }
 
     function deleteAccount(e, idx) {
-      e.stopPropagation();
-      if (!confirm(`Delete playlist "${accounts[idx].name}"?`)) return;
+      if (e) e.stopPropagation();
+      const acc = accounts[idx];
+      if (!acc) return;
+      if (!confirm(`Delete playlist "${acc.name}"?`)) return;
       accounts.splice(idx, 1);
-      if (activeAccountIndex >= accounts.length) activeAccountIndex = 0;
+      if (activeAccountIndex >= accounts.length) activeAccountIndex = Math.max(0, accounts.length - 1);
       saveAccountsLocally(accounts);
       localStorage.setItem('iptv_active_acc_idx', activeAccountIndex.toString());
+      if (accounts.length === 0) {
+        isGuestMode = true;
+        localStorage.setItem('iptv_is_guest', 'true');
+      }
       updatePlaylistUI();
       loadActiveAccountData();
     }
 
+    let editingAccountIndex = null;
+
     function openAddAccountScreen() {
+      editingAccountIndex = null;
+      document.getElementById('login-modal-title').textContent = 'Add IPTV Account';
+      document.getElementById('playlist-dropdown')?.classList.remove('open');
+      document.getElementById('playlist-selector')?.classList.remove('open');
+      document.getElementById('screen-browse').classList.remove('active');
+      document.getElementById('screen-login').classList.add('active');
+      document.getElementById('btn-cancel-account').style.display = (accounts.length > 0 || isGuestMode) ? 'block' : 'none';
+      document.getElementById('input-account-name').value = `Playlist ${accounts.length + 1}`;
+      document.getElementById('input-server').value = '';
+      document.getElementById('input-user').value = '';
+      document.getElementById('input-pass').value = '';
+      document.getElementById('login-error-msg').style.display = 'none';
+    }
+
+    function editAccount(e, idx) {
+      if (e) e.stopPropagation();
+      const acc = accounts[idx];
+      if (!acc) return;
+      editingAccountIndex = idx;
+      document.getElementById('login-modal-title').textContent = 'Edit IPTV Account';
       document.getElementById('playlist-dropdown')?.classList.remove('open');
       document.getElementById('playlist-selector')?.classList.remove('open');
       document.getElementById('screen-browse').classList.remove('active');
       document.getElementById('screen-login').classList.add('active');
       document.getElementById('btn-cancel-account').style.display = 'block';
-      document.getElementById('input-account-name').value = `Playlist ${accounts.length + 1}`;
-      document.getElementById('input-server').value = '';
-      document.getElementById('input-user').value = '';
-      document.getElementById('input-pass').value = '';
+      document.getElementById('input-account-name').value = acc.name || '';
+      document.getElementById('input-server').value = acc.server || '';
+      document.getElementById('input-user').value = acc.user || '';
+      document.getElementById('input-pass').value = acc.pass || '';
       document.getElementById('login-error-msg').style.display = 'none';
     }
 
@@ -2151,6 +2179,7 @@
     }
 
     function closeAddAccountScreen() {
+      editingAccountIndex = null;
       document.getElementById('screen-login').classList.remove('active');
       document.getElementById('screen-browse').classList.add('active');
     }
@@ -2196,9 +2225,7 @@
       } catch (e) {}
     }
 
-    async function saveAndConnectAccount(forceSave = false) {
-      isGuestMode = false;
-      localStorage.removeItem('iptv_is_guest');
+    async function saveAndConnectAccount() {
       const name = document.getElementById('input-account-name').value.trim() || 'My IPTV';
       let server = document.getElementById('input-server').value.trim().replace(/\/+$/, '');
       const user = document.getElementById('input-user').value.trim();
@@ -2218,61 +2245,33 @@
 
       errBox.style.display = 'none';
 
-      // Bypass network validation if user clicks "Save Playlist Anyway"
-      if (forceSave) {
-        accounts.push({ name, server, user, pass });
-        activeAccountIndex = accounts.length - 1;
-        saveAccountsLocally(accounts);
-        localStorage.setItem('iptv_active_acc_idx', activeAccountIndex.toString());
-        closeAddAccountScreen();
-        updatePlaylistUI();
-        loadActiveAccountData();
-        return;
-      }
-
-      const btn = document.getElementById('btn-save-account');
-      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Authenticating...';
-
-      const authAbort = new AbortController();
-      const authTimeout = setTimeout(() => authAbort.abort(), 8000);
-
-      try {
-        const authUrl = `/api/proxy?url=${encodeURIComponent(`${server}/player_api.php?username=${encodeURIComponent(user)}&password=${encodeURIComponent(pass)}`)}`;
-        const res = await fetch(authUrl, { signal: authAbort.signal });
-        const data = await res.json();
-        clearTimeout(authTimeout);
-
-        const userInfo = data && data.user_info ? data.user_info : {};
-        const isAuthSuccess = userInfo.auth == 1 ||
-                              (typeof userInfo.status === 'string' && ['active', 'trial', 'enabled'].includes(userInfo.status.toLowerCase())) ||
-                              Boolean(userInfo.username) ||
-                              (Array.isArray(data) && data.length > 0);
-
-        if (isAuthSuccess) {
-          accounts.push({ name, server, user, pass });
-          activeAccountIndex = accounts.length - 1;
-          saveAccountsLocally(accounts);
-          localStorage.setItem('iptv_active_acc_idx', activeAccountIndex.toString());
-
-          closeAddAccountScreen();
-          updatePlaylistUI();
-          loadActiveAccountData();
+      // 1. IMMEDIATELY SAVE PLAYLIST TO STORAGE (NEVER DISCARD ENTERED CREDENTIALS!)
+      const newAcc = { name, server, user, pass };
+      if (editingAccountIndex !== null && editingAccountIndex >= 0 && editingAccountIndex < accounts.length) {
+        accounts[editingAccountIndex] = newAcc;
+        activeAccountIndex = editingAccountIndex;
+      } else {
+        const existingIdx = accounts.findIndex(a => a.server === server && a.user === user);
+        if (existingIdx >= 0) {
+          accounts[existingIdx] = newAcc;
+          activeAccountIndex = existingIdx;
         } else {
-          throw new Error(data?.message || 'Authentication failed: Invalid credentials or inactive account.');
+          accounts.push(newAcc);
+          activeAccountIndex = accounts.length - 1;
         }
-      } catch (err) {
-        clearTimeout(authTimeout);
-        console.warn('Auth check error:', err);
-        errBox.innerHTML = `
-          <div style="margin-bottom: 8px;">Connection notice: ${escapeHtml(err.message)}</div>
-          <button type="button" class="btn-ghost" onclick="saveAndConnectAccount(true)" style="background: rgba(56, 189, 248, 0.15); color: #38bdf8; border-color: rgba(56, 189, 248, 0.4); font-size: 11px; font-weight: 600; padding: 6px 12px; border-radius: 6px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;">
-            <i class="fa-solid fa-check"></i> Save Playlist Anyway
-          </button>
-        `;
-        errBox.style.display = 'block';
-      } finally {
-        btn.innerHTML = '<i class="fa-solid fa-bolt"></i> Connect & Save Playlist';
       }
+      editingAccountIndex = null;
+
+      // Persist to localStorage AND disk
+      saveAccountsLocally(accounts);
+      localStorage.setItem('iptv_active_acc_idx', activeAccountIndex.toString());
+      isGuestMode = false;
+      localStorage.removeItem('iptv_is_guest');
+
+      // 2. Close modal, update UI, and load account streams
+      closeAddAccountScreen();
+      updatePlaylistUI();
+      loadActiveAccountData();
     }
 
     // -------------------------------------------------------------
@@ -2355,9 +2354,14 @@
             <i class="fa-solid fa-triangle-exclamation" style="font-size: 36px; margin-bottom: 12px;"></i>
             <div style="font-size: 16px; font-weight: 600;">Failed to load content</div>
             <div style="font-size: 12px; margin-top: 4px; color: var(--text-muted);">${escapeHtml(e.message)}</div>
-            <button onclick="loadActiveAccountData()" style="margin-top: 16px; padding: 8px 18px; border-radius: 8px; background: var(--accent); color: #fff; border: none; cursor: pointer; font-weight: 600;">
-              <i class="fa-solid fa-rotate-right"></i> Retry
-            </button>
+            <div style="display: flex; gap: 10px; justify-content: center; margin-top: 16px;">
+              <button onclick="loadActiveAccountData()" style="padding: 8px 18px; border-radius: 8px; background: var(--accent); color: #fff; border: none; cursor: pointer; font-weight: 600;">
+                <i class="fa-solid fa-rotate-right"></i> Retry
+              </button>
+              <button onclick="editAccount(null, activeAccountIndex)" style="padding: 8px 18px; border-radius: 8px; background: rgba(56, 189, 248, 0.15); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.35); cursor: pointer; font-weight: 600;">
+                <i class="fa-solid fa-pen"></i> Edit Credentials
+              </button>
+            </div>
           </div>
         `;
       }
