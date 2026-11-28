@@ -24,7 +24,7 @@ Although mobile/TV development is outside my primary tech stack, I created this 
   - **Windows Desktop**: Standalone desktop application packaged as both a Setup installer (`.exe`) and portable standalone package (`.zip`).
 - **Curated Free Channels & Guest Mode**:
   - Instant guest access without requiring an IPTV account or credentials.
-  - Curated collection of high-definition free live streams (Persian news and entertainment featuring the authentic Iranian Lion and Sun tricolor flag, international news, sports, and documentaries).
+  - Curated collection of high-definition free live streams (Persian news and entertainment, international news, sports, and documentaries).
 - **Xtream Codes API & Easy Setup**:
   - Quick multi-account switcher and secure login.
   - Full native clipboard shortcuts (`Cmd+C` / `Cmd+V`), right-click context menu, and one-click paste buttons.
