@@ -1931,17 +1931,39 @@
     // ACCOUNTS / PLAYLISTS MANAGEMENT
     // -------------------------------------------------------------
     function initAccounts() {
+      // 1. Purge legacy hardcoded test credentials
+      accounts = accounts.filter(a => a.user !== '1mmax466swg');
+      localStorage.setItem('iptv_accounts', JSON.stringify(accounts));
+
       const savedGuest = localStorage.getItem('iptv_is_guest');
-      if (savedGuest === 'true' || accounts.length === 0) {
+
+      // 2. If user already chose guest mode previously:
+      if (savedGuest === 'true') {
         isGuestMode = true;
-        localStorage.setItem('iptv_is_guest', 'true');
+        document.getElementById('screen-login').classList.remove('active');
+        document.getElementById('screen-browse').classList.add('active');
+        updatePlaylistUI();
+        loadActiveAccountData();
+        return;
       }
 
-      if (!isGuestMode && accounts.length > 0) {
+      // 3. If user has saved account(s):
+      if (accounts.length > 0) {
+        isGuestMode = false;
         if (activeAccountIndex >= accounts.length) activeAccountIndex = 0;
+        document.getElementById('screen-login').classList.remove('active');
+        document.getElementById('screen-browse').classList.add('active');
+        updatePlaylistUI();
+        loadActiveAccountData();
+        return;
       }
-      updatePlaylistUI();
-      loadActiveAccountData();
+
+      // 4. User has NO account and has NOT chosen guest yet:
+      // Show the Welcome / Login screen with "Continue as Guest" option!
+      document.getElementById('screen-browse').classList.remove('active');
+      document.getElementById('screen-login').classList.add('active');
+      document.getElementById('btn-cancel-account').style.display = 'none';
+      dismissSplashScreen();
     }
 
     function getActiveAccount() {
@@ -2154,13 +2176,16 @@
           })
           .catch(e => console.warn('Categories fetch notice:', e));
 
-        // 2. Fetch live streams
-        const liveStreamsRes = await fetch(`/api/proxy?url=${encodeURIComponent(`${base}&action=get_live_streams`)}`)
+        // 2. Fetch live streams with 6s timeout so UI never hangs
+        const streamAbortController = new AbortController();
+        const streamTimeoutId = setTimeout(() => streamAbortController.abort(), 6000);
+        const liveStreamsRes = await fetch(`/api/proxy?url=${encodeURIComponent(`${base}&action=get_live_streams`)}`, { signal: streamAbortController.signal })
           .then(r => r.json())
           .catch(err => {
-            console.error('Streams fetch error:', err);
+            console.warn('Streams fetch notice / timeout:', err.message);
             return [];
-          });
+          })
+          .finally(() => clearTimeout(streamTimeoutId));
 
         const fetchedStreams = Array.isArray(liveStreamsRes) ? liveStreamsRes : [];
         libraryData.liveStreams = [...FREE_CHANNELS, ...fetchedStreams];

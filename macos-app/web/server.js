@@ -5,7 +5,7 @@ const path = require('path');
 const url = require('url');
 const { spawn } = require('child_process');
 
-const PORT = 3000;
+const PORT = process.env.PORT ? parseInt(process.env.PORT, 10) : 3000;
 const MIME_TYPES = {
   '.html': 'text/html; charset=UTF-8',
   '.css': 'text/css',
