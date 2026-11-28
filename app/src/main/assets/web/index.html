@@ -45,6 +45,11 @@
       user-select: none;
     }
 
+    input, textarea, select, [contenteditable="true"] {
+      user-select: text !important;
+      -webkit-user-select: text !important;
+    }
+
     html, body {
       width: 100%;
       height: 100vh;
@@ -457,10 +462,32 @@
       font-size: 13px;
       outline: none;
       transition: border 0.15s;
+      user-select: text !important;
+      -webkit-user-select: text !important;
     }
     .form-input:focus {
       border-color: #38bdf8;
       box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+    .btn-paste-helper {
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      color: #38bdf8;
+      font-size: 11px;
+      font-weight: 500;
+      cursor: pointer;
+      padding: 3px 8px;
+      border-radius: 4px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.15s ease;
+    }
+    .btn-paste-helper:hover {
+      background: rgba(56, 189, 248, 0.22);
+      border-color: #38bdf8;
+      color: #7dd3fc;
+      transform: translateY(-1px);
     }
     .btn-primary {
       background: var(--accent);
@@ -1580,17 +1607,32 @@
         </div>
 
         <div class="form-group">
-          <label>Server URL</label>
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+            <label style="margin-bottom: 0;">Server URL</label>
+            <button type="button" class="btn-paste-helper" onclick="pasteToField('input-server')" title="Paste from clipboard">
+              <i class="fa-solid fa-paste"></i> Paste
+            </button>
+          </div>
           <input type="text" class="form-input" id="input-server" placeholder="http://domain.com:8080" value="" />
         </div>
 
         <div class="form-group">
-          <label>Username</label>
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+            <label style="margin-bottom: 0;">Username</label>
+            <button type="button" class="btn-paste-helper" onclick="pasteToField('input-user')" title="Paste from clipboard">
+              <i class="fa-solid fa-paste"></i> Paste
+            </button>
+          </div>
           <input type="text" class="form-input" id="input-user" placeholder="Username" value="" />
         </div>
 
         <div class="form-group">
-          <label>Password</label>
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+            <label style="margin-bottom: 0;">Password</label>
+            <button type="button" class="btn-paste-helper" onclick="pasteToField('input-pass')" title="Paste from clipboard">
+              <i class="fa-solid fa-paste"></i> Paste
+            </button>
+          </div>
           <input type="password" class="form-input" id="input-pass" placeholder="Password" value="" />
         </div>
 
@@ -2077,6 +2119,47 @@
     function closeAddAccountScreen() {
       document.getElementById('screen-login').classList.remove('active');
       document.getElementById('screen-browse').classList.add('active');
+    }
+
+    async function pasteToField(inputId) {
+      const input = document.getElementById(inputId);
+      if (!input) return;
+      let text = '';
+      try {
+        if (navigator.clipboard && navigator.clipboard.readText) {
+          text = await navigator.clipboard.readText();
+        }
+      } catch (err) {
+        console.warn('Clipboard read notice:', err);
+      }
+
+      if (text) {
+        text = text.trim();
+        // Check if user pasted a full Xtream / M3U link with credentials
+        if (inputId === 'input-server' || inputId === 'input-user') {
+          try {
+            const parsed = new URL(text);
+            const userParam = parsed.searchParams.get('username') || parsed.searchParams.get('user');
+            const passParam = parsed.searchParams.get('password') || parsed.searchParams.get('pass');
+            if (userParam && passParam) {
+              document.getElementById('input-server').value = `${parsed.protocol}//${parsed.host}`;
+              document.getElementById('input-user').value = userParam;
+              document.getElementById('input-pass').value = passParam;
+              return;
+            }
+          } catch (e) {}
+        }
+        input.value = text;
+        input.focus();
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        return;
+      }
+
+      input.focus();
+      input.select();
+      try {
+        document.execCommand('paste');
+      } catch (e) {}
     }
 
     async function saveAndConnectAccount() {
@@ -4452,6 +4535,29 @@
           }
         })
         .catch(() => {});
+    }
+
+    // Smart paste handler for credentials in Server URL input
+    const srvInput = document.getElementById('input-server');
+    if (srvInput) {
+      srvInput.addEventListener('paste', (e) => {
+        const text = (e.clipboardData || window.clipboardData)?.getData('text');
+        if (text) {
+          try {
+            const parsed = new URL(text.trim());
+            const userParam = parsed.searchParams.get('username') || parsed.searchParams.get('user');
+            const passParam = parsed.searchParams.get('password') || parsed.searchParams.get('pass');
+            if (userParam && passParam) {
+              e.preventDefault();
+              srvInput.value = `${parsed.protocol}//${parsed.host}`;
+              const userEl = document.getElementById('input-user');
+              const passEl = document.getElementById('input-pass');
+              if (userEl) userEl.value = userParam;
+              if (passEl) passEl.value = passParam;
+            }
+          } catch (err) {}
+        }
+      });
     }
 
     // Initialize App

@@ -73,6 +73,32 @@ function createWindow() {
     console.log(`[Renderer Console] ${message} (${sourceId}:${line})`);
   });
 
+  mainWindow.webContents.on('context-menu', (event, params) => {
+    const { isEditable, selectionText } = params;
+    if (isEditable) {
+      const editMenu = Menu.buildFromTemplate([
+        { role: 'undo' },
+        { role: 'redo' },
+        { type: 'separator' },
+        { role: 'cut' },
+        { role: 'copy' },
+        { role: 'paste' },
+        { role: 'pasteAndMatchStyle' },
+        { role: 'delete' },
+        { type: 'separator' },
+        { role: 'selectAll' }
+      ]);
+      editMenu.popup({ window: mainWindow });
+    } else if (selectionText && selectionText.trim() !== '') {
+      const copyMenu = Menu.buildFromTemplate([
+        { role: 'copy' },
+        { type: 'separator' },
+        { role: 'selectAll' }
+      ]);
+      copyMenu.popup({ window: mainWindow });
+    }
+  });
+
   mainWindow.webContents.setWindowOpenHandler(({ url }) => {
     shell.openExternal(url);
     return { action: 'deny' };
@@ -106,6 +132,34 @@ function createMenu() {
       label: 'File',
       submenu: [
         isMac ? { role: 'close' } : { role: 'quit' }
+      ]
+    },
+    {
+      label: 'Edit',
+      submenu: [
+        { role: 'undo' },
+        { role: 'redo' },
+        { type: 'separator' },
+        { role: 'cut' },
+        { role: 'copy' },
+        { role: 'paste' },
+        ...(isMac ? [
+          { role: 'pasteAndMatchStyle' },
+          { role: 'delete' },
+          { role: 'selectAll' },
+          { type: 'separator' },
+          {
+            label: 'Speech',
+            submenu: [
+              { role: 'startSpeaking' },
+              { role: 'stopSpeaking' }
+            ]
+          }
+        ] : [
+          { role: 'delete' },
+          { type: 'separator' },
+          { role: 'selectAll' }
+        ])
       ]
     },
     {
