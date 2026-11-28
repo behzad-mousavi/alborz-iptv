@@ -1972,14 +1972,59 @@
 
     // ACCOUNTS / PLAYLISTS MANAGEMENT
     // -------------------------------------------------------------
-    function initAccounts() {
+    function saveAccountsLocally(updatedAccounts) {
+      accounts = updatedAccounts;
+      localStorage.setItem('iptv_accounts', JSON.stringify(accounts));
+      // Also persist to server disk (survives port changes and browser storage wipes)
+      fetch('/api/accounts', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(accounts)
+      }).catch(err => console.warn('Disk accounts save notice:', err));
+    }
+
+    async function initAccounts() {
       // 1. Purge legacy hardcoded test credentials
       accounts = accounts.filter(a => a.user !== '1mmax466swg');
       localStorage.setItem('iptv_accounts', JSON.stringify(accounts));
 
+      // 2. Synchronize with persistent server storage (handles port changes or localStorage reset)
+      try {
+        const diskRes = await fetch('/api/accounts');
+        if (diskRes.ok) {
+          const diskAccounts = await diskRes.json();
+          if (Array.isArray(diskAccounts) && diskAccounts.length > 0) {
+            const cleanDisk = diskAccounts.filter(a => a.user !== '1mmax466swg');
+            if (accounts.length === 0) {
+              accounts = cleanDisk;
+              localStorage.setItem('iptv_accounts', JSON.stringify(accounts));
+            }
+          } else if (accounts.length > 0) {
+            saveAccountsLocally(accounts);
+          }
+        }
+      } catch (e) {
+        console.warn('Disk accounts sync notice:', e);
+      }
+
       const savedGuest = localStorage.getItem('iptv_is_guest');
 
-      // 2. If user already chose guest mode previously:
+      // 3. If user has saved accounts, use them!
+      if (accounts.length > 0) {
+        if (savedGuest === 'true') {
+          isGuestMode = true;
+        } else {
+          isGuestMode = false;
+        }
+        if (activeAccountIndex >= accounts.length) activeAccountIndex = 0;
+        document.getElementById('screen-login').classList.remove('active');
+        document.getElementById('screen-browse').classList.add('active');
+        updatePlaylistUI();
+        loadActiveAccountData();
+        return;
+      }
+
+      // 4. If user chose guest mode previously and has no accounts:
       if (savedGuest === 'true') {
         isGuestMode = true;
         document.getElementById('screen-login').classList.remove('active');
@@ -1989,18 +2034,7 @@
         return;
       }
 
-      // 3. If user has saved account(s):
-      if (accounts.length > 0) {
-        isGuestMode = false;
-        if (activeAccountIndex >= accounts.length) activeAccountIndex = 0;
-        document.getElementById('screen-login').classList.remove('active');
-        document.getElementById('screen-browse').classList.add('active');
-        updatePlaylistUI();
-        loadActiveAccountData();
-        return;
-      }
-
-      // 4. User has NO account and has NOT chosen guest yet:
+      // 5. User has NO account and has NOT chosen guest yet:
       // Show the Welcome / Login screen with "Continue as Guest" option!
       document.getElementById('screen-browse').classList.remove('active');
       document.getElementById('screen-login').classList.add('active');
@@ -2087,7 +2121,7 @@
       if (!confirm(`Delete playlist "${accounts[idx].name}"?`)) return;
       accounts.splice(idx, 1);
       if (activeAccountIndex >= accounts.length) activeAccountIndex = 0;
-      localStorage.setItem('iptv_accounts', JSON.stringify(accounts));
+      saveAccountsLocally(accounts);
       localStorage.setItem('iptv_active_acc_idx', activeAccountIndex.toString());
       updatePlaylistUI();
       loadActiveAccountData();
@@ -2162,11 +2196,11 @@
       } catch (e) {}
     }
 
-    async function saveAndConnectAccount() {
+    async function saveAndConnectAccount(forceSave = false) {
       isGuestMode = false;
       localStorage.removeItem('iptv_is_guest');
       const name = document.getElementById('input-account-name').value.trim() || 'My IPTV';
-      const server = document.getElementById('input-server').value.trim().replace(/\/+$/, '');
+      let server = document.getElementById('input-server').value.trim().replace(/\/+$/, '');
       const user = document.getElementById('input-user').value.trim();
       const pass = document.getElementById('input-pass').value.trim();
       const errBox = document.getElementById('login-error-msg');
@@ -2177,29 +2211,64 @@
         return;
       }
 
+      // Automatically prepend http:// if missing
+      if (!/^https?:\/\//i.test(server)) {
+        server = 'http://' + server;
+      }
+
       errBox.style.display = 'none';
+
+      // Bypass network validation if user clicks "Save Playlist Anyway"
+      if (forceSave) {
+        accounts.push({ name, server, user, pass });
+        activeAccountIndex = accounts.length - 1;
+        saveAccountsLocally(accounts);
+        localStorage.setItem('iptv_active_acc_idx', activeAccountIndex.toString());
+        closeAddAccountScreen();
+        updatePlaylistUI();
+        loadActiveAccountData();
+        return;
+      }
+
       const btn = document.getElementById('btn-save-account');
       btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Authenticating...';
 
+      const authAbort = new AbortController();
+      const authTimeout = setTimeout(() => authAbort.abort(), 8000);
+
       try {
         const authUrl = `/api/proxy?url=${encodeURIComponent(`${server}/player_api.php?username=${encodeURIComponent(user)}&password=${encodeURIComponent(pass)}`)}`;
-        const res = await fetch(authUrl);
+        const res = await fetch(authUrl, { signal: authAbort.signal });
         const data = await res.json();
+        clearTimeout(authTimeout);
 
-        if (data.user_info && (data.user_info.status === 'Active' || data.user_info.auth == 1 || data.user_info.username)) {
+        const userInfo = data && data.user_info ? data.user_info : {};
+        const isAuthSuccess = userInfo.auth == 1 ||
+                              (typeof userInfo.status === 'string' && ['active', 'trial', 'enabled'].includes(userInfo.status.toLowerCase())) ||
+                              Boolean(userInfo.username) ||
+                              (Array.isArray(data) && data.length > 0);
+
+        if (isAuthSuccess) {
           accounts.push({ name, server, user, pass });
           activeAccountIndex = accounts.length - 1;
-          localStorage.setItem('iptv_accounts', JSON.stringify(accounts));
+          saveAccountsLocally(accounts);
           localStorage.setItem('iptv_active_acc_idx', activeAccountIndex.toString());
 
           closeAddAccountScreen();
           updatePlaylistUI();
           loadActiveAccountData();
         } else {
-          throw new Error(data.message || 'Authentication failed: Invalid credentials.');
+          throw new Error(data?.message || 'Authentication failed: Invalid credentials or inactive account.');
         }
       } catch (err) {
-        errBox.textContent = 'Connection error: ' + err.message;
+        clearTimeout(authTimeout);
+        console.warn('Auth check error:', err);
+        errBox.innerHTML = `
+          <div style="margin-bottom: 8px;">Connection notice: ${escapeHtml(err.message)}</div>
+          <button type="button" class="btn-ghost" onclick="saveAndConnectAccount(true)" style="background: rgba(56, 189, 248, 0.15); color: #38bdf8; border-color: rgba(56, 189, 248, 0.4); font-size: 11px; font-weight: 600; padding: 6px 12px; border-radius: 6px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;">
+            <i class="fa-solid fa-check"></i> Save Playlist Anyway
+          </button>
+        `;
         errBox.style.display = 'block';
       } finally {
         btn.innerHTML = '<i class="fa-solid fa-bolt"></i> Connect & Save Playlist';

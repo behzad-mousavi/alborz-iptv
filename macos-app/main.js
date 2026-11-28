@@ -2,6 +2,8 @@ const { app, BrowserWindow, Menu, shell } = require('electron');
 const path = require('path');
 const http = require('http');
 
+app.setName('Alborz IPTV');
+
 let mainWindow = null;
 let serverProcess = null;
 let serverPort = 3000;
@@ -29,7 +31,9 @@ function startServer(callback) {
 function startInternalServer(port, callback) {
   process.env.PORT = port.toString();
   try {
-    process.env.CACHE_DIR = path.join(app.getPath('userData'), 'cache');
+    const userData = app.getPath('userData');
+    process.env.USER_DATA_DIR = userData;
+    process.env.CACHE_DIR = path.join(userData, 'cache');
   } catch (e) {
     process.env.CACHE_DIR = path.join(__dirname, 'web', '.cache');
   }
