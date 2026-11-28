@@ -1576,28 +1576,38 @@
 
         <div class="form-group">
           <label>Playlist Name</label>
-          <input type="text" class="form-input" id="input-account-name" placeholder="e.g. My Max IPTV" value="My IPTV" />
+          <input type="text" class="form-input" id="input-account-name" placeholder="e.g. Home IPTV" value="" />
         </div>
 
         <div class="form-group">
           <label>Server URL</label>
-          <input type="text" class="form-input" id="input-server" placeholder="http://domain.com:8080" value="http://mymax.top:8080" />
+          <input type="text" class="form-input" id="input-server" placeholder="http://domain.com:8080" value="" />
         </div>
 
         <div class="form-group">
           <label>Username</label>
-          <input type="text" class="form-input" id="input-user" placeholder="Username" value="1mmax466swg" />
+          <input type="text" class="form-input" id="input-user" placeholder="Username" value="" />
         </div>
 
         <div class="form-group">
           <label>Password</label>
-          <input type="password" class="form-input" id="input-pass" placeholder="Password" value="32435789" />
+          <input type="password" class="form-input" id="input-pass" placeholder="Password" value="" />
         </div>
 
         <div id="login-error-msg" style="color: #ef4444; font-size: 12px; display: none;"></div>
 
         <button class="btn-primary" id="btn-save-account" onclick="saveAndConnectAccount()">
           <i class="fa-solid fa-bolt"></i> Connect & Save Playlist
+        </button>
+
+        <div class="login-divider" style="display: flex; align-items: center; gap: 12px; margin: 4px 0;">
+          <div style="flex: 1; height: 1px; background: var(--border-color);"></div>
+          <span style="font-size: 11px; font-weight: 600; color: var(--text-muted); text-transform: uppercase;">or</span>
+          <div style="flex: 1; height: 1px; background: var(--border-color);"></div>
+        </div>
+
+        <button type="button" class="btn-ghost" id="btn-guest-login" onclick="loginAsGuest()" tabindex="0" style="background: rgba(56, 189, 248, 0.08); border-color: rgba(56, 189, 248, 0.35); color: #38bdf8; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 8px;">
+          <i class="fa-solid fa-play"></i> Continue as Guest (Watch Free Channels)
         </button>
 
         <button class="btn-ghost" id="btn-cancel-account" onclick="closeAddAccountScreen()" style="display: none;">
@@ -1869,54 +1879,120 @@
       }
     }
 
+        // -------------------------------------------------------------
+    // FREE CHANNELS & GUEST MODE CONFIGURATION
     // -------------------------------------------------------------
+    let isGuestMode = localStorage.getItem('iptv_is_guest') === 'true';
+
+    const FREE_CATEGORIES = [
+      { category_id: 'free_persian', category_name: 'IR: Free Persian TV', parent_id: 0 },
+      { category_id: 'free_news', category_name: 'Free International News', parent_id: 0 },
+      { category_id: 'free_sports_docs', category_name: 'Free Sports & Docs', parent_id: 0 }
+    ];
+
+    const FREE_CHANNELS = [
+      // Persian Free Broadcasts
+      { stream_id: 'free_mihan', name: 'IR: Mihan TV', category_id: 'free_persian', stream_type: 'live', direct_url: 'https://iptv.mihantv.com/mihantv/playlist.m3u8' },
+      { stream_id: 'free_ava', name: 'IR: AVA Family', category_id: 'free_persian', stream_type: 'live', direct_url: 'https://familyhls.avatv.live/hls/stream.m3u8' },
+      { stream_id: 'free_247box', name: 'IR: 247 Box TV', category_id: 'free_persian', stream_type: 'live', direct_url: 'https://hls.247box.live/hls/stream.m3u8' },
+      { stream_id: 'free_oxir', name: 'IR: OXIR TV', category_id: 'free_persian', stream_type: 'live', direct_url: 'https://hls.oxir.live/hls/stream.m3u8' },
+      { stream_id: 'free_yourtime', name: 'IR: YourTime TV', category_id: 'free_persian', stream_type: 'live', direct_url: 'https://hls.yourtime.live/hls/stream.m3u8' },
+      { stream_id: 'free_asil', name: 'IR: Asil TV', category_id: 'free_persian', stream_type: 'live', direct_url: 'https://live.asil.tv/asiltv/index.m3u8' },
+      { stream_id: 'free_ifilm', name: 'IR: iFilm Persian', category_id: 'free_persian', stream_type: 'live', direct_url: 'https://live.presstv.co.uk/hls/ifilmfa.m3u8' },
+      { stream_id: 'free_presstv', name: 'IR: Press TV', category_id: 'free_persian', stream_type: 'live', direct_url: 'https://live.presstv.co.uk/hls/presstv.m3u8' },
+      { stream_id: 'free_nejat', name: 'IR: TBN Nejat', category_id: 'free_persian', stream_type: 'live', direct_url: 'https://hls.nejat.live/hls/stream.m3u8' },
+
+      // International News
+      { stream_id: 'free_bloomberg', name: 'US: Bloomberg TV', category_id: 'free_news', stream_type: 'live', direct_url: 'https://bloomberg.com/media-manifest/streams/us.m3u8' },
+      { stream_id: 'free_trtworld', name: 'TR: TRT World', category_id: 'free_news', stream_type: 'live', direct_url: 'https://tv-trtworld.medya.trt.com.tr/master.m3u8' },
+      { stream_id: 'free_alarabiya', name: 'AE: Al Arabiya News', category_id: 'free_news', stream_type: 'live', direct_url: 'https://live.alarabiya.net/alarabiapublish/alarabiya.smil/playlist.m3u8' },
+      { stream_id: 'free_aljazeera', name: 'QA: Al Jazeera Arabic', category_id: 'free_news', stream_type: 'live', direct_url: 'https://live-hls-web-aja.getaj.net/AJA/01.m3u8' },
+      { stream_id: 'free_rt', name: 'RU: RT News', category_id: 'free_news', stream_type: 'live', direct_url: 'https://rt-glb.rttv.com/live/rtnews/playlist.m3u8' },
+      { stream_id: 'free_cgtn', name: 'CN: CGTN News', category_id: 'free_news', stream_type: 'live', direct_url: 'https://news.cgtn.com/resource/live/english/cgtn-news.m3u8' },
+      { stream_id: 'free_arirang', name: 'KR: Arirang TV', category_id: 'free_news', stream_type: 'live', direct_url: 'https://amdlive-ch01-ctnd-com.akamaized.net/arirang_1ch/smil:arirang_1ch.smil/playlist.m3u8' },
+
+      // Sports & Docs
+      { stream_id: 'free_nasa', name: 'US: NASA TV Public HD', category_id: 'free_sports_docs', stream_type: 'live', direct_url: 'https://ntv1.akamaized.net/hls/live/2014075/NASA-NTV1-HLS/master.m3u8' },
+      { stream_id: 'free_redbull', name: 'AT: Red Bull TV', category_id: 'free_sports_docs', stream_type: 'live', direct_url: 'https://rbmn-live.akamaized.net/hls/live/590964/BoRB-AT/master.m3u8' }
+    ];
+
+    function loginAsGuest() {
+      isGuestMode = true;
+      localStorage.setItem('iptv_is_guest', 'true');
+      document.getElementById('screen-login').classList.remove('active');
+      document.getElementById('screen-browse').classList.add('active');
+      document.getElementById('btn-cancel-account').style.display = 'none';
+      document.getElementById('playlist-dropdown')?.classList.remove('open');
+      document.getElementById('playlist-selector')?.classList.remove('open');
+      updatePlaylistUI();
+      loadActiveAccountData();
+    }
+
     // ACCOUNTS / PLAYLISTS MANAGEMENT
     // -------------------------------------------------------------
     function initAccounts() {
-      if (accounts.length === 0) {
-        // Pre-populate with default account credentials
-        accounts.push({
-          name: "My Max IPTV",
-          server: "http://mymax.top:8080",
-          user: "1mmax466swg",
-          pass: "32435789"
-        });
-        localStorage.setItem('iptv_accounts', JSON.stringify(accounts));
-        activeAccountIndex = 0;
-        localStorage.setItem('iptv_active_acc_idx', '0');
+      const savedGuest = localStorage.getItem('iptv_is_guest');
+      if (savedGuest === 'true' || accounts.length === 0) {
+        isGuestMode = true;
+        localStorage.setItem('iptv_is_guest', 'true');
       }
 
-      if (activeAccountIndex >= accounts.length) activeAccountIndex = 0;
+      if (!isGuestMode && accounts.length > 0) {
+        if (activeAccountIndex >= accounts.length) activeAccountIndex = 0;
+      }
       updatePlaylistUI();
       loadActiveAccountData();
     }
 
     function getActiveAccount() {
-      return accounts[activeAccountIndex] || accounts[0];
+      if (isGuestMode) {
+        return { name: '🌟 Free Channels', server: '', user: '', pass: '' };
+      }
+      return accounts[activeAccountIndex] || accounts[0] || { name: '🌟 Free Channels', server: '', user: '', pass: '' };
     }
 
     function updatePlaylistUI() {
       const acc = getActiveAccount();
-      document.getElementById('current-playlist-label').textContent = acc.name || 'Account';
+      document.getElementById('current-playlist-label').textContent = isGuestMode ? '🌟 Free Channels' : (acc.name || 'Account');
 
       const container = document.getElementById('playlist-list-container');
       container.innerHTML = '';
+
+      // 1. Configured IPTV Accounts
       accounts.forEach((item, idx) => {
         const div = document.createElement('div');
-        div.className = `playlist-item ${idx === activeAccountIndex ? 'active' : ''}`;
+        div.className = `playlist-item ${(!isGuestMode && idx === activeAccountIndex) ? 'active' : ''}`;
+        let host = 'IPTV Server';
+        try { host = new URL(item.server).hostname; } catch(e){}
         div.innerHTML = `
           <div>
             <div class="name">${escapeHtml(item.name)}</div>
-            <div class="meta">${escapeHtml(item.user)} • ${new URL(item.server).hostname}</div>
+            <div class="meta">${escapeHtml(item.user)} • ${host}</div>
           </div>
           ${accounts.length > 1 ? `<i class="fa-solid fa-trash" style="font-size: 11px; opacity: 0.6; padding: 4px;" onclick="deleteAccount(event, ${idx})"></i>` : ''}
         `;
         div.onclick = (e) => {
           if (e.target.classList.contains('fa-trash')) return;
+          isGuestMode = false;
+          localStorage.removeItem('iptv_is_guest');
           selectAccount(idx);
         };
         container.appendChild(div);
       });
+
+      // 2. Free Channels / Guest Option
+      const guestDiv = document.createElement('div');
+      guestDiv.className = `playlist-item ${isGuestMode ? 'active' : ''}`;
+      guestDiv.innerHTML = `
+        <div>
+          <div class="name">🌟 Free Channels</div>
+          <div class="meta">Free public broadcasts • No account needed</div>
+        </div>
+      `;
+      guestDiv.onclick = () => {
+        loginAsGuest();
+      };
+      container.appendChild(guestDiv);
     }
 
     function togglePlaylistDropdown() {
@@ -1982,6 +2058,8 @@
     }
 
     async function saveAndConnectAccount() {
+      isGuestMode = false;
+      localStorage.removeItem('iptv_is_guest');
       const name = document.getElementById('input-account-name').value.trim() || 'My IPTV';
       const server = document.getElementById('input-server').value.trim().replace(/\/+$/, '');
       const user = document.getElementById('input-user').value.trim();
@@ -2027,6 +2105,26 @@
     // DATA FETCHING & SECTION SWITCHING
     // -------------------------------------------------------------
     async function loadActiveAccountData() {
+      if (isGuestMode) {
+        document.getElementById('browse-summary').textContent = 'Showing Free Channels';
+        libraryData.liveCategories = [...FREE_CATEGORIES];
+        libraryData.liveStreams = [...FREE_CHANNELS];
+        libraryData.vodCategories = [];
+        libraryData.vodStreams = [];
+        libraryData.seriesCategories = [];
+        libraryData.seriesList = [];
+        if (['movies', 'series'].includes(currentSection)) {
+          currentSection = 'live';
+          document.querySelectorAll('#main-nav-tabs .nav-tab').forEach(t => {
+            t.classList.toggle('active', t.getAttribute('data-section') === 'live');
+          });
+        }
+        currentCategoryId = 'all';
+        renderCurrentSection();
+        setTimeout(dismissSplashScreen, 300);
+        return;
+      }
+
       const acc = getActiveAccount();
       document.getElementById('browse-summary').textContent = `Loading ${acc.name}...`;
 
@@ -2048,7 +2146,7 @@
           .then(r => r.json())
           .then(cats => {
             if (Array.isArray(cats) && cats.length > 0) {
-              libraryData.liveCategories = cats;
+              libraryData.liveCategories = [...FREE_CATEGORIES, ...cats];
               if (currentSection === 'live') {
                 renderCategoriesSidebar();
               }
@@ -2064,7 +2162,8 @@
             return [];
           });
 
-        libraryData.liveStreams = Array.isArray(liveStreamsRes) ? liveStreamsRes : [];
+        const fetchedStreams = Array.isArray(liveStreamsRes) ? liveStreamsRes : [];
+        libraryData.liveStreams = [...FREE_CHANNELS, ...fetchedStreams];
 
         // Render current section now that stream items are loaded
         renderCurrentSection();
@@ -2557,6 +2656,22 @@
       const grid = document.getElementById('content-grid');
       grid.innerHTML = '';
 
+      if (isGuestMode && ['movies', 'series'].includes(currentSection)) {
+        grid.innerHTML = `
+          <div style="grid-column: 1 / -1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 60px 20px; text-align: center; background: var(--bg-surface); border: 1px dashed var(--border-color); border-radius: 16px;">
+            <i class="fa-solid fa-lock" style="font-size: 40px; color: #38bdf8; margin-bottom: 16px;"></i>
+            <h3 style="font-size: 18px; font-weight: 700; margin-bottom: 8px;">IPTV Subscription Required</h3>
+            <p style="color: var(--text-muted); font-size: 13px; max-width: 440px; margin-bottom: 20px; line-height: 1.5;">
+              VOD Movies and Series require an IPTV account with Xtream Codes. Free broadcast channels are available in the <strong>Live TV</strong> section.
+            </p>
+            <button class="btn-primary" onclick="openAddAccountScreen()" tabindex="0" style="padding: 12px 24px; font-size: 14px;">
+              <i class="fa-solid fa-circle-plus"></i> Connect IPTV Account
+            </button>
+          </div>
+        `;
+        return;
+      }
+
       let items = getItemsForSection();
 
       // Filter by category
@@ -3011,7 +3126,54 @@
       stopPlayback();
 
       let targetUrl = '';
-      if (isVod) {
+      if (item.direct_url) {
+        // Direct Free Channel HLS broadcast (.m3u8)
+        const streamUrl = item.direct_url;
+        if (window.Hls && Hls.isSupported()) {
+          try {
+            hlsInstance = new Hls({
+              enableWorker: false,
+              lowLatencyMode: true,
+              backBufferLength: 60
+            });
+            hlsInstance.loadSource(streamUrl);
+            hlsInstance.attachMedia(video);
+            hlsInstance.on(Hls.Events.MANIFEST_PARSED, () => {
+              hideSpinner();
+              video.play().catch(e => console.warn('HLS play waiting:', e));
+            });
+            hlsInstance.on(Hls.Events.ERROR, (event, data) => {
+              console.warn('HLS stream error event:', data);
+              if (data && data.fatal) {
+                switch (data.type) {
+                  case Hls.ErrorTypes.NETWORK_ERROR:
+                    hlsInstance.startLoad();
+                    break;
+                  case Hls.ErrorTypes.MEDIA_ERROR:
+                    hlsInstance.recoverMediaError();
+                    break;
+                  default:
+                    try { hlsInstance.destroy(); } catch(e){}
+                    hlsInstance = null;
+                    video.src = `/api/proxy?url=${encodeURIComponent(streamUrl)}`;
+                    video.play().catch(() => {});
+                    break;
+                }
+              }
+            });
+          } catch (err) {
+            console.warn('HLS setup error, fallback:', err);
+            video.src = streamUrl;
+            video.play().catch(() => {});
+          }
+        } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
+          video.src = streamUrl;
+          video.play().catch(e => console.warn('Native HLS play error:', e));
+        } else {
+          video.src = `/api/proxy?url=${encodeURIComponent(streamUrl)}`;
+          video.play().catch(e => console.warn('Proxy play error:', e));
+        }
+      } else if (isVod) {
         // VOD Movie or Series direct MP4 via range-supporting proxy
         const ext = item.container_extension || 'mp4';
         const route = isSeriesEpisode ? 'series' : 'movie';
