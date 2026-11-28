@@ -1984,22 +1984,17 @@
     }
 
     async function initAccounts() {
-      // 1. Purge legacy hardcoded test credentials
-      accounts = accounts.filter(a => a.user !== '1mmax466swg');
-      localStorage.setItem('iptv_accounts', JSON.stringify(accounts));
-
-      // 2. Synchronize with persistent server storage (handles port changes or localStorage reset)
+      // 1. Synchronize with persistent server/disk storage (/api/accounts)
+      // Disk storage is the permanent ground truth across port changes, browser restarts, and DMG runs
       try {
         const diskRes = await fetch('/api/accounts');
         if (diskRes.ok) {
           const diskAccounts = await diskRes.json();
           if (Array.isArray(diskAccounts) && diskAccounts.length > 0) {
-            const cleanDisk = diskAccounts.filter(a => a.user !== '1mmax466swg');
-            if (accounts.length === 0) {
-              accounts = cleanDisk;
-              localStorage.setItem('iptv_accounts', JSON.stringify(accounts));
-            }
+            accounts = diskAccounts;
+            localStorage.setItem('iptv_accounts', JSON.stringify(accounts));
           } else if (accounts.length > 0) {
+            // Local storage has accounts but disk storage is empty -> sync to disk
             saveAccountsLocally(accounts);
           }
         }
@@ -2007,13 +2002,11 @@
         console.warn('Disk accounts sync notice:', e);
       }
 
-      const savedGuest = localStorage.getItem('iptv_is_guest');
-
-      // 3. If user has saved accounts, load their configured playlist!
+      // 2. If user has saved accounts, ALWAYS prioritize and load their configured playlist!
       if (accounts.length > 0) {
         isGuestMode = false;
         localStorage.removeItem('iptv_is_guest');
-        if (activeAccountIndex >= accounts.length) activeAccountIndex = 0;
+        if (activeAccountIndex >= accounts.length || activeAccountIndex < 0) activeAccountIndex = 0;
         document.getElementById('screen-login').classList.remove('active');
         document.getElementById('screen-browse').classList.add('active');
         updatePlaylistUI();
@@ -2021,7 +2014,9 @@
         return;
       }
 
-      // 4. If user chose guest mode previously and has no accounts:
+      const savedGuest = localStorage.getItem('iptv_is_guest');
+
+      // 3. If user chose guest mode previously and has no accounts:
       if (savedGuest === 'true') {
         isGuestMode = true;
         document.getElementById('screen-login').classList.remove('active');
@@ -2031,7 +2026,7 @@
         return;
       }
 
-      // 5. User has NO account and has NOT chosen guest yet:
+      // 4. User has NO account and has NOT chosen guest yet:
       // Show the Welcome / Login screen with "Continue as Guest" option!
       document.getElementById('screen-browse').classList.remove('active');
       document.getElementById('screen-login').classList.add('active');
