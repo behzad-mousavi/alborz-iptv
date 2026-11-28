@@ -22,15 +22,20 @@ Although mobile/TV development is outside my primary tech stack, I created this 
   - **Android TV / Google TV**: Native Leanback TV launcher integration, D-Pad remote navigation, hardware-accelerated playback.
   - **macOS Desktop**: Native Electron desktop application packaged as Apple Silicon (`arm64`) and Intel (`x64`) DMG.
   - **Windows Desktop**: Standalone desktop application packaged as both a Setup installer (`.exe`) and portable standalone package (`.zip`).
-- **Xtream Codes API Integration**:
+- **Curated Free Channels & Guest Mode**:
+  - Instant guest access without requiring an IPTV account or credentials.
+  - Curated collection of high-definition free live streams (Persian news and entertainment featuring the authentic Iranian Lion and Sun tricolor flag, international news, sports, and documentaries).
+- **Xtream Codes API & Easy Setup**:
   - Quick multi-account switcher and secure login.
+  - Full native clipboard shortcuts (`Cmd+C` / `Cmd+V`), right-click context menu, and one-click paste buttons.
+  - Smart URL parsing: automatically extracts server host, username, and password from full Xtream or M3U URLs.
   - Live TV streaming, Movies (VOD), and Series (TV Shows).
 - **Rich Series & Episode Experience**:
   - Season tabs and individual episode selection with metadata and episode runtimes.
   - Dedicated TV D-Pad 2D grid navigation for episodes and seasons.
   - Resume watching progress tracking.
 - **Streamlined Smart TV Navigation**:
-  - 10-foot UI designed specifically for television screens.
+  - 10-foot UI designed specifically for television screens with independent category and channel scrolling.
   - Light and Dark mode toggle.
   - Fast search across channels, movies, and series.
 - **Brand & Logo**:
