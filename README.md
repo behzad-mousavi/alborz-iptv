@@ -58,7 +58,7 @@ Although mobile/TV development is outside my primary tech stack, I created this 
 
 Pre-built binaries are available under [GitHub Releases](../../releases):
 - **Android TV APK**: `iptv.apk` (Install via Downloader app or ADB)
-- **Windows Setup Installer**: `Alborz-IPTV-Setup-1.0.0.exe`
+- **Windows Setup Installer**: `Alborz-IPTV-Setup-1.1.0.exe`
 - **Windows Portable**: `Alborz-IPTV-windows-x64.zip`
 - **macOS Apple Silicon**: `Alborz-IPTV-macos-arm64.dmg`
 - **macOS Intel**: `Alborz-IPTV-macos-x64.dmg`
