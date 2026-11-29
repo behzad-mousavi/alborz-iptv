@@ -5,7 +5,7 @@ const path = require('path');
 const url = require('url');
 const { spawn } = require('child_process');
 
-const PORT = 3000;
+const PORT = process.env.PORT ? parseInt(process.env.PORT, 10) : 3000;
 const MIME_TYPES = {
   '.html': 'text/html; charset=UTF-8',
   '.css': 'text/css',
@@ -27,6 +27,9 @@ const HOP_BY_HOP_HEADERS = [
 ];
 
 const CACHE_ROOT = process.env.CACHE_DIR || path.join(__dirname, '.cache');
+const USER_DATA_ROOT = process.env.USER_DATA_DIR || (process.env.CACHE_DIR ? path.dirname(process.env.CACHE_DIR) : path.join(__dirname, '.cache'));
+const ACCOUNTS_FILE = path.join(USER_DATA_ROOT, 'accounts.json');
+
 const SERIES_CACHE_DIR = path.join(CACHE_ROOT, 'series');
 if (!fs.existsSync(SERIES_CACHE_DIR)) {
   try { fs.mkdirSync(SERIES_CACHE_DIR, { recursive: true }); } catch (e) {}
@@ -578,6 +581,69 @@ const server = http.createServer((req, res) => {
     return;
   }
 
+  // Persistent Accounts endpoint (survives port shifts and browser origin changes)
+  if (parsedUrl.pathname === '/api/accounts') {
+    if (req.method === 'OPTIONS') {
+      res.writeHead(204, {
+        'Access-Control-Allow-Origin': '*',
+        'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+        'Access-Control-Allow-Headers': 'Content-Type'
+      });
+      res.end();
+      return;
+    }
+
+    if (req.method === 'GET') {
+      try {
+        if (fs.existsSync(ACCOUNTS_FILE)) {
+          const content = fs.readFileSync(ACCOUNTS_FILE, 'utf8');
+          res.writeHead(200, {
+            'Content-Type': 'application/json; charset=UTF-8',
+            'Access-Control-Allow-Origin': '*',
+            'Cache-Control': 'no-cache'
+          });
+          res.end(content);
+          return;
+        }
+      } catch (e) {
+        console.warn('[Accounts API] Read notice:', e.message);
+      }
+      res.writeHead(200, {
+        'Content-Type': 'application/json; charset=UTF-8',
+        'Access-Control-Allow-Origin': '*',
+        'Cache-Control': 'no-cache'
+      });
+      res.end('[]');
+      return;
+    }
+
+    if (req.method === 'POST') {
+      let body = '';
+      req.on('data', chunk => body += chunk);
+      req.on('end', () => {
+        try {
+          const parsed = JSON.parse(body);
+          if (Array.isArray(parsed)) {
+            const dir = path.dirname(ACCOUNTS_FILE);
+            if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
+            fs.writeFileSync(ACCOUNTS_FILE, JSON.stringify(parsed, null, 2), 'utf8');
+            res.writeHead(200, {
+              'Content-Type': 'application/json; charset=UTF-8',
+              'Access-Control-Allow-Origin': '*'
+            });
+            res.end(JSON.stringify({ success: true, count: parsed.length }));
+            return;
+          }
+        } catch (e) {
+          console.warn('[Accounts API] Save notice:', e.message);
+        }
+        res.writeHead(400, { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' });
+        res.end(JSON.stringify({ error: 'Invalid accounts payload' }));
+      });
+      return;
+    }
+  }
+
   // Pre-calculated Series Durations endpoint for instant grid & search rendering
   if (parsedUrl.pathname === '/api/series-durations') {
     res.writeHead(200, {
@@ -619,6 +685,7 @@ const server = http.createServer((req, res) => {
   // Static files
   let reqPath = parsedUrl.pathname;
   if (reqPath === '/' || reqPath === '') reqPath = '/index.html';
+  if (reqPath === '/remote' || reqPath === '/keyboard') reqPath = '/remote.html';
 
   const filePath = path.join(__dirname, reqPath);
   const ext = path.extname(filePath).toLowerCase();

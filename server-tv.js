@@ -13,32 +13,29 @@ const APK_CANDIDATES = [
   path.join(__dirname, 'release-outputs', 'android', 'iptv-android-tv-v1.0.0.apk')
 ];
 
-// Locate latest APK
-let apkPath = null;
-for (const p of APK_CANDIDATES) {
-  if (fs.existsSync(p)) {
-    apkPath = p;
-    break;
+// Dynamic APK Locator & Inspector
+function getLatestApk() {
+  for (const p of APK_CANDIDATES) {
+    if (fs.existsSync(p)) {
+      try {
+        const stats = fs.statSync(p);
+        if (stats.size > 0) {
+          return {
+            path: p,
+            stats,
+            sizeMB: (stats.size / (1024 * 1024)).toFixed(2),
+            mtime: stats.mtime
+          };
+        }
+      } catch (e) {}
+    }
   }
+  return null;
 }
 
-if (!apkPath) {
-  console.error('[Error] No APK file found in release-outputs or app/build/outputs!');
-  process.exit(1);
-}
-
-const apkStats = fs.statSync(apkPath);
-const apkSizeMB = (apkStats.size / (1024 * 1024)).toFixed(2);
-const apkMtime = apkStats.mtime.toLocaleString();
-
-// Calculate SHA256 of APK
-let apkSha256 = '';
-try {
-  const hash = crypto.createHash('sha256');
-  hash.update(fs.readFileSync(apkPath));
-  apkSha256 = hash.digest('hex');
-} catch (e) {
-  apkSha256 = 'N/A';
+const initialApk = getLatestApk();
+if (!initialApk) {
+  console.warn('[Warning] No initial APK file found in release-outputs or app/build/outputs.');
 }
 
 // Detect best LAN IP (priority: en0, en*, Wi-Fi, then others, ignore bridge/virtual)
@@ -69,6 +66,9 @@ const primaryIp = getLocalIp();
 
 // Generate HTML Download Page
 function generateHtml(ip, port) {
+  const apkInfo = getLatestApk();
+  const apkSizeMB = apkInfo ? apkInfo.sizeMB : '21.5';
+  const apkMtime = apkInfo ? apkInfo.mtime.toLocaleString() : 'Just now';
   const directApkUrl = `http://${ip}:${port}/apk`;
   const qrApiUrl = `https://api.qrserver.com/v1/create-qr-code/?size=260x260&margin=10&data=${encodeURIComponent(directApkUrl)}`;
 
@@ -382,14 +382,18 @@ function generateHtml(ip, port) {
 </html>`;
 }
 
+let rememberedTvHost = process.env.TV_HOST || '192.168.11.51:9876';
+
 // HTTP Server
 const server = http.createServer((req, res) => {
   const parsedUrl = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
   const pathname = parsedUrl.pathname.toLowerCase();
 
-  // CORS headers
+  // CORS & Private Network Access headers
   res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'GET, HEAD, OPTIONS');
+  res.setHeader('Access-Control-Allow-Methods', 'GET, HEAD, POST, OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', '*');
+  res.setHeader('Access-Control-Allow-Private-Network', 'true');
 
   if (req.method === 'OPTIONS') {
     res.writeHead(204);
@@ -399,14 +403,19 @@ const server = http.createServer((req, res) => {
 
   // API Info endpoint
   if (pathname === '/api/info') {
+    const apkInfo = getLatestApk();
+    if (!apkInfo) {
+      res.writeHead(404, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ error: 'No APK found' }));
+      return;
+    }
     res.writeHead(200, { 'Content-Type': 'application/json' });
     res.end(JSON.stringify({
-      version: '1.1.0',
-      filename: path.basename(apkPath),
-      sizeBytes: apkStats.size,
-      sizeMB: apkSizeMB,
-      mtime: apkStats.mtime,
-      sha256: apkSha256,
+      version: '1.2.0',
+      filename: path.basename(apkInfo.path),
+      sizeBytes: apkInfo.stats.size,
+      sizeMB: apkInfo.sizeMB,
+      mtime: apkInfo.mtime,
       ip: primaryIp,
       port: DEFAULT_PORT,
       apkUrl: `http://${primaryIp}:${DEFAULT_PORT}/apk`
@@ -421,12 +430,88 @@ const server = http.createServer((req, res) => {
     return;
   }
 
+  // Remote Control Reverse Proxy (/api/remote/*)
+  // Transparently forwards laptop browser requests to the Android TV without CORS/PNA restrictions
+  if (pathname.startsWith('/api/remote')) {
+    let targetTv = req.headers['x-tv-host'] || parsedUrl.searchParams.get('tv') || rememberedTvHost;
+    if (targetTv) {
+      targetTv = targetTv.replace(/^https?:\/\//i, '').replace(/\/+$/, '');
+      if (!targetTv.includes(':')) targetTv += ':9876';
+      rememberedTvHost = targetTv;
+    }
+    const [tvHost, tvPortStr] = rememberedTvHost.split(':');
+    const tvPort = parseInt(tvPortStr || '9876', 10);
+
+    const cleanUrl = req.url.replace(/([?&])tv=[^&]*(&|$)/, '$1').replace(/[?&]$/, '');
+
+    const proxyReq = http.request({
+      hostname: tvHost,
+      port: tvPort,
+      path: cleanUrl,
+      method: req.method,
+      headers: {
+        'Content-Type': req.headers['content-type'] || 'application/json',
+        'Content-Length': req.headers['content-length'] || 0
+      },
+      timeout: 3500
+    }, (proxyRes) => {
+      res.writeHead(proxyRes.statusCode || 200, {
+        'Content-Type': proxyRes.headers['content-type'] || 'application/json',
+        'Access-Control-Allow-Origin': '*',
+        'Access-Control-Allow-Private-Network': 'true'
+      });
+      proxyRes.pipe(res);
+    });
+
+    proxyReq.on('error', (err) => {
+      res.writeHead(502, {
+        'Content-Type': 'application/json',
+        'Access-Control-Allow-Origin': '*',
+        'Access-Control-Allow-Private-Network': 'true'
+      });
+      res.end(JSON.stringify({ status: 'offline', error: `TV at ${rememberedTvHost} unreachable: ${err.message}` }));
+    });
+
+    proxyReq.on('timeout', () => {
+      proxyReq.destroy();
+      res.writeHead(504, {
+        'Content-Type': 'application/json',
+        'Access-Control-Allow-Origin': '*',
+        'Access-Control-Allow-Private-Network': 'true'
+      });
+      res.end(JSON.stringify({ status: 'offline', error: `TV at ${rememberedTvHost} timed out` }));
+    });
+
+    req.pipe(proxyReq);
+    return;
+  }
+
+  // Wireless Remote Controller Endpoint (/remote, /keyboard)
+  if (['/remote', '/keyboard', '/remote.html'].includes(pathname)) {
+    const remotePath = path.join(__dirname, 'app', 'src', 'main', 'assets', 'web', 'remote.html');
+    if (fs.existsSync(remotePath)) {
+      res.writeHead(200, {
+        'Content-Type': 'text/html; charset=UTF-8',
+        'Cache-Control': 'no-cache'
+      });
+      fs.createReadStream(remotePath).pipe(res);
+      return;
+    }
+  }
+
   // Download APK endpoint (/apk, /iptv.apk, /download, /app.apk)
   if (['/apk', '/iptv.apk', '/download', '/app.apk', '/app-debug.apk'].includes(pathname)) {
-    const range = req.headers.range;
-    const totalSize = apkStats.size;
+    const apkInfo = getLatestApk();
+    if (!apkInfo) {
+      res.writeHead(404, { 'Content-Type': 'text/plain' });
+      res.end('APK not found on server. Please rebuild or place iptv.apk in release-outputs/android/.');
+      return;
+    }
 
-    console.log(`[${new Date().toLocaleTimeString()}] 📥 Download requested by ${req.socket.remoteAddress || 'client'}`);
+    const range = req.headers.range;
+    const totalSize = apkInfo.stats.size;
+
+    console.log(`[${new Date().toLocaleTimeString()}] 📥 Download requested by ${req.socket.remoteAddress || 'client'} (Size: ${apkInfo.sizeMB} MB, ${totalSize} bytes)`);
 
     // Support HTTP Range requests (crucial for TV DownloadManager and Downloader apps)
     if (range) {
@@ -446,20 +531,21 @@ const server = http.createServer((req, res) => {
         'Accept-Ranges': 'bytes',
         'Content-Length': chunkSize,
         'Content-Type': 'application/vnd.android.package-archive',
-        'Content-Disposition': 'attachment; filename="iptv.apk"'
+        'Content-Disposition': 'attachment; filename="iptv.apk"',
+        'Cache-Control': 'no-cache, no-store, must-revalidate'
       });
 
-      fs.createReadStream(apkPath, { start, end }).pipe(res);
+      fs.createReadStream(apkInfo.path, { start, end }).pipe(res);
     } else {
       res.writeHead(200, {
         'Content-Length': totalSize,
         'Content-Type': 'application/vnd.android.package-archive',
         'Content-Disposition': 'attachment; filename="iptv.apk"',
         'Accept-Ranges': 'bytes',
-        'Cache-Control': 'no-cache'
+        'Cache-Control': 'no-cache, no-store, must-revalidate'
       });
 
-      fs.createReadStream(apkPath).pipe(res);
+      fs.createReadStream(apkInfo.path).pipe(res);
     }
     return;
   }
@@ -484,8 +570,8 @@ server.listen(DEFAULT_PORT, '0.0.0.0', () => {
   console.log(`      👉  ${directApkUrl}\n`);
   console.log('  🌐  OR OPEN IN ANY TV BROWSER / PHONE:');
   console.log(`      👉  ${webUrl}\n`);
-  console.log('  📦  Serving: ' + apkPath);
-  console.log(`  📊  Size: ${apkSizeMB} MB  |  Port: ${DEFAULT_PORT}  |  IP: ${primaryIp}`);
+  console.log('  📦  Serving: ' + (initialApk ? initialApk.path : 'None'));
+  console.log(`  📊  Size: ${initialApk ? initialApk.sizeMB : '0'} MB  |  Port: ${DEFAULT_PORT}  |  IP: ${primaryIp}`);
   console.log('========================================================================\n');
   console.log('Ready and listening for downloads from TV. Press Ctrl+C to stop.\n');
 });

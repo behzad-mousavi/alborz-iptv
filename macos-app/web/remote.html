@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Alborz IPTV — Wireless Keyboard & Remote</title>
+  <style>
+    :root {
+      --bg-dark: #070a12;
+      --bg-card: #0f172a;
+      --bg-surface: #1e293b;
+      --accent: #38bdf8;
+      --accent-glow: rgba(56, 189, 248, 0.35);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --border: rgba(255, 255, 255, 0.1);
+      --success: #10b981;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg-dark);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 16px;
+      overflow-x: hidden;
+      user-select: none;
+    }
+    .container {
+      width: 100%;
+      max-width: 520px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 18px;
+    }
+    .logo-box {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-title {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+    }
+    .brand-sub {
+      font-size: 11px;
+      color: var(--accent);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .status-pill {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      background: rgba(16, 185, 129, 0.15);
+      color: var(--success);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      padding: 5px 12px;
+      border-radius: 20px;
+    }
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--success);
+      box-shadow: 0 0 8px var(--success);
+    }
+    .status-pill.error {
+      background: rgba(239, 68, 68, 0.15);
+      color: var(--danger);
+      border-color: rgba(239, 68, 68, 0.3);
+    }
+    .status-pill.error .status-dot {
+      background: var(--danger);
+      box-shadow: 0 0 8px var(--danger);
+    }
+
+    /* Target TV IP config bar */
+    .tv-target-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 8px 14px;
+      font-size: 12px;
+    }
+    .tv-target-bar label {
+      color: var(--text-muted);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .tv-target-bar input {
+      flex: 1;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      color: #fff;
+      font-family: monospace;
+      font-size: 13px;
+      outline: none;
+    }
+    .tv-target-bar input:focus {
+      border-color: var(--accent);
+    }
+
+    /* Tabs */
+    .tabs-nav {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: var(--bg-card);
+      padding: 6px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+    }
+    .tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 10px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.2s ease;
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #070a12;
+      box-shadow: 0 2px 10px var(--accent-glow);
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Form Styles */
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .form-group label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .form-input {
+      width: 100%;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      color: #fff;
+      font-size: 14px;
+      outline: none;
+      transition: border 0.2s;
+    }
+    .form-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+
+    .btn-send {
+      background: var(--accent);
+      color: #070a12;
+      border: none;
+      font-size: 15px;
+      font-weight: 700;
+      padding: 14px;
+      border-radius: 12px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transition: all 0.2s;
+      box-shadow: 0 4px 14px var(--accent-glow);
+      margin-top: 4px;
+    }
+    .btn-send:active {
+      transform: scale(0.98);
+    }
+
+    /* Live Keyboard Banner */
+    .kb-banner {
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 12px;
+      line-height: 1.4;
+      color: #e0f2fe;
+    }
+    kbd {
+      background: rgba(255, 255, 255, 0.15);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 4px;
+      padding: 2px 6px;
+      font-size: 11px;
+      font-weight: bold;
+      color: #fff;
+    }
+
+    /* D-Pad Container */
+    .dpad-section {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+      margin: 8px 0;
+    }
+    .dpad-grid {
+      display: grid;
+      grid-template-columns: 68px 68px 68px;
+      grid-template-rows: 68px 68px 68px;
+      gap: 8px;
+      background: var(--bg-surface);
+      padding: 12px;
+      border-radius: 50%;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4), inset 0 1px 1px rgba(255, 255, 255, 0.1);
+      border: 1px solid var(--border);
+    }
+    .dpad-btn {
+      background: #273549;
+      border: 1px solid var(--border);
+      color: #fff;
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.1s ease;
+      touch-action: manipulation;
+    }
+    .dpad-btn:active, .dpad-btn.active {
+      background: var(--accent);
+      color: #070a12;
+      transform: scale(0.93);
+    }
+    .dpad-up { grid-column: 2; grid-row: 1; border-radius: 18px 18px 8px 8px; }
+    .dpad-left { grid-column: 1; grid-row: 2; border-radius: 18px 8px 8px 18px; }
+    .dpad-ok {
+      grid-column: 2;
+      grid-row: 2;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #070a12;
+      font-weight: 800;
+      font-size: 15px;
+      box-shadow: 0 0 12px var(--accent-glow);
+    }
+    .dpad-ok:active, .dpad-ok.active {
+      background: #fff;
+      color: #000;
+    }
+    .dpad-right { grid-column: 3; grid-row: 2; border-radius: 8px 18px 18px 8px; }
+    .dpad-down { grid-column: 2; grid-row: 3; border-radius: 8px 8px 18px 18px; }
+
+    /* Action Buttons Row */
+    .action-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      width: 100%;
+    }
+    .action-btn {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 12px 6px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+      touch-action: manipulation;
+    }
+    .action-btn:active, .action-btn.active {
+      background: var(--accent);
+      color: #070a12;
+      transform: scale(0.95);
+    }
+
+    /* Live Search / Text sender */
+    .text-sender {
+      display: flex;
+      gap: 8px;
+      width: 100%;
+    }
+    .text-sender input {
+      flex: 1;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      color: #fff;
+      font-size: 13px;
+      outline: none;
+    }
+    .text-sender input:focus {
+      border-color: var(--accent);
+    }
+    .text-sender button {
+      background: var(--bg-surface);
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      padding: 0 16px;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .text-sender button:active {
+      background: var(--accent);
+      color: #070a12;
+    }
+
+    /* Toast */
+    #toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: #10b981;
+      color: #fff;
+      padding: 10px 22px;
+      border-radius: 30px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+      transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      z-index: 9999;
+      pointer-events: none;
+    }
+    #toast.show {
+      transform: translateX(-50%) translateY(0);
+    }
+    #toast.error {
+      background: var(--danger);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="logo-box">
+        <span style="font-size: 26px;">🦁☀️</span>
+        <div>
+          <div class="brand-title">Alborz IPTV</div>
+          <div class="brand-sub">Wireless Remote</div>
+        </div>
+      </div>
+      <div class="status-pill" id="conn-status-pill">
+        <div class="status-dot"></div>
+        <span id="conn-status-text">Connected</span>
+      </div>
+    </header>
+
+    <div class="tv-target-bar">
+      <label>TV Address:</label>
+      <input type="text" id="tv-host-input" value="192.168.11.51:9876">
+    </div>
+
+    <div class="tabs-nav">
+      <button class="tab-btn active" id="tab-btn-remote" onclick="switchTab('remote')">
+        🎮 Remote & Keys
+      </button>
+      <button class="tab-btn" id="tab-btn-creds" onclick="switchTab('creds')">
+        🔑 Send Credentials
+      </button>
+    </div>
+
+    <!-- TAB 1: REMOTE CONTROLLER & KEYBOARD PASSTHROUGH -->
+    <div class="card" id="view-remote">
+      <div class="kb-banner">
+        <span style="font-size: 20px;">⌨️</span>
+        <div>
+          <strong>Laptop Keyboard Active:</strong> Press <kbd>↑</kbd> <kbd>↓</kbd> <kbd>←</kbd> <kbd>→</kbd> <kbd>Enter</kbd> <kbd>Esc</kbd> anywhere on this page to control your TV directly!
+        </div>
+      </div>
+
+      <div class="text-sender">
+        <input type="text" id="live-text-input" placeholder="Type search query or text for TV..." onkeydown="if(event.key==='Enter') sendLiveText()">
+        <button onclick="sendLiveText()">Send</button>
+      </div>
+
+      <div class="dpad-section">
+        <div class="dpad-grid">
+          <button class="dpad-btn dpad-up" id="btn-up" onclick="sendKey('UP')">▲</button>
+          <button class="dpad-btn dpad-left" id="btn-left" onclick="sendKey('LEFT')">◀</button>
+          <button class="dpad-btn dpad-ok" id="btn-ok" onclick="sendKey('OK')">OK</button>
+          <button class="dpad-btn dpad-right" id="btn-right" onclick="sendKey('RIGHT')">▶</button>
+          <button class="dpad-btn dpad-down" id="btn-down" onclick="sendKey('DOWN')">▼</button>
+        </div>
+      </div>
+
+      <div class="action-row">
+        <button class="action-btn" id="btn-back" onclick="sendKey('BACK')">
+          <span>◀</span> Back
+        </button>
+        <button class="action-btn" onclick="sendKey('HOME')">
+          <span>🏠</span> Home
+        </button>
+        <button class="action-btn" onclick="sendKey('PLAY')">
+          <span>⏯️</span> Play/Pause
+        </button>
+        <button class="action-btn" onclick="sendKey('MUTE')">
+          <span>🔇</span> Mute
+        </button>
+      </div>
+
+      <div class="action-row">
+        <button class="action-btn" onclick="sendKey('SECTION_LIVE')">
+          <span>📺</span> Live TV
+        </button>
+        <button class="action-btn" onclick="sendKey('SECTION_MOVIES')">
+          <span>🎬</span> Movies
+        </button>
+        <button class="action-btn" onclick="sendKey('SECTION_SERIES')">
+          <span>🎞️</span> Series
+        </button>
+        <button class="action-btn" onclick="sendKey('SECTION_FAV')">
+          <span>⭐</span> Favorites
+        </button>
+      </div>
+    </div>
+
+    <!-- TAB 2: CREDENTIALS SENDER -->
+    <div class="card" id="view-creds" style="display: none;">
+      <div style="font-size: 13px; color: var(--text-muted); line-height: 1.4;">
+        Paste your IPTV login details below and click <strong>Send & Connect</strong>. Your Android TV will immediately populate the inputs and log in!
+      </div>
+
+      <div class="form-group">
+        <label>Playlist Name (Optional)</label>
+        <input type="text" class="form-input" id="cred-name" placeholder="My IPTV" value="My IPTV">
+      </div>
+
+      <div class="form-group">
+        <label>Server URL</label>
+        <input type="text" class="form-input" id="cred-server" placeholder="http://example.com:8080" autocomplete="off">
+      </div>
+
+      <div class="form-group">
+        <label>Username</label>
+        <input type="text" class="form-input" id="cred-user" placeholder="Username" autocomplete="off">
+      </div>
+
+      <div class="form-group">
+        <label>Password</label>
+        <input type="text" class="form-input" id="cred-pass" placeholder="Password" autocomplete="off">
+      </div>
+
+      <button class="btn-send" onclick="sendCredentials()">
+        🚀 Send to TV & Connect
+      </button>
+    </div>
+  </div>
+
+  <div id="toast"><span>Command Sent</span></div>
+
+  <script>
+    // Initialize target host
+    const hostInput = document.getElementById('tv-host-input');
+    if (window.location.port === '9876') {
+      hostInput.value = window.location.host;
+    } else {
+      hostInput.value = '192.168.11.51:9876';
+    }
+
+    function getTargetTv() {
+      let host = hostInput.value.trim();
+      if (!host) host = '192.168.11.51:9876';
+      return host.replace(/^https?:\/\//i, '').replace(/\/+$/, '');
+    }
+
+    // Build URL: if on web server (e.g. server-tv.js on 8080), route through backend proxy with ?tv=...
+    // If directly on TV (port 9876), use relative path directly
+    // If standalone file:///, connect directly
+    function getApiUrl(endpoint) {
+      const tvHost = getTargetTv();
+      if (window.location.protocol.startsWith('http')) {
+        if (window.location.port === '9876') {
+          return endpoint;
+        }
+        return `${endpoint}?tv=${encodeURIComponent(tvHost)}`;
+      }
+      return `http://${tvHost}${endpoint}`;
+    }
+
+    function switchTab(tab) {
+      document.getElementById('view-remote').style.display = tab === 'remote' ? 'flex' : 'none';
+      document.getElementById('view-creds').style.display = tab === 'creds' ? 'flex' : 'none';
+      document.getElementById('tab-btn-remote').classList.toggle('active', tab === 'remote');
+      document.getElementById('tab-btn-creds').classList.toggle('active', tab === 'creds');
+    }
+
+    let toastTimer = null;
+    function showToast(msg, isError = false) {
+      const toast = document.getElementById('toast');
+      toast.className = isError ? 'error show' : 'show';
+      toast.querySelector('span').textContent = msg;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.className = '';
+      }, 2000);
+    }
+
+    async function sendKey(keyName, text = null) {
+      flashButton(keyName);
+      const primaryUrl = getApiUrl('/api/remote/key');
+      const tvHost = getTargetTv();
+
+      try {
+        const res = await fetch(primaryUrl, {
+          method: 'POST',
+          headers: { 
+            'Content-Type': 'application/json',
+            'X-TV-Host': tvHost
+          },
+          body: JSON.stringify({ key: keyName, text: text })
+        });
+        if (res.ok) {
+          showToast(`Sent: ${keyName}`);
+          setConnected(true);
+          return;
+        }
+      } catch (err) {}
+
+      // Fallback: try direct TV endpoint if primary proxy failed
+      try {
+        const directUrl = `http://${tvHost}/api/remote/key`;
+        const res = await fetch(directUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ key: keyName, text: text })
+        });
+        if (res.ok) {
+          showToast(`Sent: ${keyName}`);
+          setConnected(true);
+          return;
+        }
+      } catch (err2) {}
+
+      showToast('Connection error to TV', true);
+      setConnected(false);
+    }
+
+    function sendLiveText() {
+      const input = document.getElementById('live-text-input');
+      const val = input.value.trim();
+      if (!val) return;
+      sendKey('TEXT', val);
+      input.value = '';
+    }
+
+    async function sendCredentials() {
+      const name = document.getElementById('cred-name').value.trim() || 'My IPTV';
+      let server = document.getElementById('cred-server').value.trim().replace(/\/+$/, '');
+      const user = document.getElementById('cred-user').value.trim();
+      const pass = document.getElementById('cred-pass').value.trim();
+
+      if (!server || !user || !pass) {
+        showToast('Please fill in Server, Username and Password', true);
+        return;
+      }
+
+      if (!/^https?:\/\//i.test(server)) {
+        server = 'http://' + server;
+      }
+
+      const primaryUrl = getApiUrl('/api/remote/credentials');
+      const tvHost = getTargetTv();
+      const payload = JSON.stringify({ name, server, user, pass });
+
+      try {
+        const res = await fetch(primaryUrl, {
+          method: 'POST',
+          headers: { 
+            'Content-Type': 'application/json',
+            'X-TV-Host': tvHost
+          },
+          body: payload
+        });
+        if (res.ok) {
+          showToast('🚀 Credentials sent to TV successfully!');
+          switchTab('remote');
+          setConnected(true);
+          return;
+        }
+      } catch (e) {}
+
+      // Fallback: try direct
+      try {
+        const directUrl = `http://${tvHost}/api/remote/credentials`;
+        const res = await fetch(directUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: payload
+        });
+        if (res.ok) {
+          showToast('🚀 Credentials sent to TV successfully!');
+          switchTab('remote');
+          setConnected(true);
+          return;
+        }
+      } catch (e2) {}
+
+      showToast('Connection error to TV', true);
+      setConnected(false);
+    }
+
+    function setConnected(connected) {
+      const pill = document.getElementById('conn-status-pill');
+      const text = document.getElementById('conn-status-text');
+      if (connected) {
+        pill.classList.remove('error');
+        text.textContent = 'Connected';
+      } else {
+        pill.classList.add('error');
+        text.textContent = 'Offline';
+      }
+    }
+
+    function flashButton(key) {
+      const map = {
+        'UP': 'btn-up',
+        'DOWN': 'btn-down',
+        'LEFT': 'btn-left',
+        'RIGHT': 'btn-right',
+        'OK': 'btn-ok',
+        'BACK': 'btn-back'
+      };
+      const id = map[key];
+      if (id) {
+        const el = document.getElementById(id);
+        if (el) {
+          el.classList.add('active');
+          setTimeout(() => el.classList.remove('active'), 150);
+        }
+      }
+    }
+
+    // Physical Laptop Keyboard Listener
+    window.addEventListener('keydown', (e) => {
+      if (['INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName)) {
+        if (e.key === 'Escape') {
+          document.activeElement.blur();
+        }
+        return;
+      }
+
+      switch (e.key) {
+        case 'ArrowUp':
+          e.preventDefault();
+          sendKey('UP');
+          break;
+        case 'ArrowDown':
+          e.preventDefault();
+          sendKey('DOWN');
+          break;
+        case 'ArrowLeft':
+          e.preventDefault();
+          sendKey('LEFT');
+          break;
+        case 'ArrowRight':
+          e.preventDefault();
+          sendKey('RIGHT');
+          break;
+        case 'Enter':
+          e.preventDefault();
+          sendKey('OK');
+          break;
+        case 'Backspace':
+        case 'Escape':
+          e.preventDefault();
+          sendKey('BACK');
+          break;
+        case ' ':
+          e.preventDefault();
+          sendKey('PLAY');
+          break;
+        case 'h':
+        case 'H':
+          e.preventDefault();
+          sendKey('HOME');
+          break;
+        case 'm':
+        case 'M':
+          e.preventDefault();
+          sendKey('MUTE');
+          break;
+      }
+    });
+
+    // Check status heartbeat
+    async function checkStatus() {
+      const primaryUrl = getApiUrl('/api/remote/status');
+      const tvHost = getTargetTv();
+
+      try {
+        const r = await fetch(primaryUrl, {
+          headers: { 'X-TV-Host': tvHost },
+          cache: 'no-store'
+        });
+        if (r.ok) {
+          const d = await r.json();
+          if (d && (d.status === 'online' || d.status === 'ok')) {
+            setConnected(true);
+            return;
+          }
+        }
+      } catch (e) {}
+
+      // Fallback direct check
+      try {
+        const directUrl = `http://${tvHost}/api/remote/status`;
+        const r2 = await fetch(directUrl, { cache: 'no-store' });
+        if (r2.ok) {
+          const d2 = await r2.json();
+          if (d2 && (d2.status === 'online' || d2.status === 'ok')) {
+            setConnected(true);
+            return;
+          }
+        }
+      } catch (e2) {}
+
+      setConnected(false);
+    }
+
+    checkStatus();
+    setInterval(checkStatus, 3500);
+    hostInput.addEventListener('change', checkStatus);
+    hostInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        hostInput.blur();
+        checkStatus();
+      }
+    });
+  </script>
+</body>
+</html>

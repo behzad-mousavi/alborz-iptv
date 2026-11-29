@@ -351,14 +351,42 @@
       align-items: center;
       cursor: pointer;
       font-size: 13px;
-      transition: background 0.15s;
+      transition: background 0.15s, outline 0.15s;
+      outline: none;
     }
-    .playlist-item:hover {
+    .playlist-item:hover,
+    .playlist-item:focus,
+    .playlist-item:focus-visible {
       background: var(--bg-card);
+      outline: 2px solid #38bdf8;
+      outline-offset: 1px;
     }
     .playlist-item.active {
       background: var(--accent);
       color: #fff;
+    }
+    .playlist-action-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-muted);
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 12px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+      outline: none;
+    }
+    .playlist-action-btn:hover,
+    .playlist-action-btn:focus,
+    .playlist-action-btn:focus-visible {
+      color: #38bdf8;
+      background: rgba(56, 189, 248, 0.15);
+      border-color: rgba(56, 189, 248, 0.4);
+      outline: 2px solid #38bdf8;
+      outline-offset: 1px;
     }
     .playlist-item .name {
       font-weight: 600;
@@ -381,9 +409,14 @@
       font-size: 12px;
       cursor: pointer;
       text-align: center;
+      outline: none;
     }
-    .playlist-add-btn:hover {
+    .playlist-add-btn:hover,
+    .playlist-add-btn:focus,
+    .playlist-add-btn:focus-visible {
       background: var(--bg-card-hover);
+      outline: 2px solid #38bdf8;
+      outline-offset: 1px;
     }
 
     /* Main Content Area */
@@ -483,10 +516,14 @@
       gap: 4px;
       transition: all 0.15s ease;
     }
-    .btn-paste-helper:hover {
+    .btn-paste-helper:hover,
+    .btn-paste-helper:focus,
+    .btn-paste-helper:focus-visible {
       background: rgba(56, 189, 248, 0.22);
       border-color: #38bdf8;
       color: #7dd3fc;
+      outline: 2px solid #38bdf8;
+      outline-offset: 1px;
       transform: translateY(-1px);
     }
     .btn-primary {
@@ -504,9 +541,14 @@
       gap: 8px;
       margin-top: 8px;
       transition: background 0.15s;
+      outline: none;
     }
-    .btn-primary:hover {
+    .btn-primary:hover,
+    .btn-primary:focus,
+    .btn-primary:focus-visible {
       background: var(--accent-hover);
+      outline: 2px solid #38bdf8;
+      outline-offset: 1px;
     }
     .btn-ghost {
       background: transparent;
@@ -517,10 +559,15 @@
       font-size: 13px;
       cursor: pointer;
       text-align: center;
+      outline: none;
     }
-    .btn-ghost:hover {
+    .btn-ghost:hover,
+    .btn-ghost:focus,
+    .btn-ghost:focus-visible {
       background: var(--bg-card);
       color: var(--text-main);
+      outline: 2px solid #38bdf8;
+      outline-offset: 1px;
     }
 
     /* 2. BROWSE SCREEN (Live TV, Movies, Series, Favorites) */
@@ -1576,7 +1623,7 @@
             Playlists & Accounts
           </div>
           <div id="playlist-list-container" style="display: flex; flex-direction: column; gap: 2px;"></div>
-          <button class="playlist-add-btn" onclick="openAddAccountScreen()">
+          <button class="playlist-add-btn" onclick="openAddAccountScreen()" tabindex="0">
             <i class="fa-solid fa-plus"></i> Add New Account
           </button>
         </div>
@@ -1601,44 +1648,52 @@
         </div>
         <p class="login-subtitle">Enter playlist name and Xtream Codes credentials</p>
 
+        <div id="remote-keyboard-banner" style="display: flex; align-items: center; gap: 10px; background: rgba(56, 189, 248, 0.08); border: 1px solid rgba(56, 189, 248, 0.25); border-radius: 10px; padding: 10px 14px; margin-bottom: 14px; font-size: 12px; color: #bae6fd; line-height: 1.4;">
+          <i class="fa-solid fa-laptop" style="font-size: 20px; color: #38bdf8; flex-shrink: 0;"></i>
+          <div>
+            <div style="font-weight: 500;">Type with your laptop keyboard:</div>
+            <strong id="remote-url-display" style="color: #fff; font-family: monospace; font-size: 12px;">http://...:9876/remote</strong>
+          </div>
+        </div>
+
         <div class="form-group">
           <label>Playlist Name</label>
-          <input type="text" class="form-input" id="input-account-name" placeholder="e.g. Home IPTV" value="" />
+          <input type="text" class="form-input" id="input-account-name" placeholder="e.g. Home IPTV" value="" tabindex="0" />
         </div>
 
         <div class="form-group">
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
             <label style="margin-bottom: 0;">Server URL</label>
-            <button type="button" class="btn-paste-helper" onclick="pasteToField('input-server')" title="Paste from clipboard">
+            <button type="button" class="btn-paste-helper" onclick="pasteToField('input-server')" title="Paste from clipboard" tabindex="0">
               <i class="fa-solid fa-paste"></i> Paste
             </button>
           </div>
-          <input type="text" class="form-input" id="input-server" placeholder="http://domain.com:8080" value="" />
+          <input type="text" class="form-input" id="input-server" placeholder="http://domain.com:8080" value="" tabindex="0" />
         </div>
 
         <div class="form-group">
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
             <label style="margin-bottom: 0;">Username</label>
-            <button type="button" class="btn-paste-helper" onclick="pasteToField('input-user')" title="Paste from clipboard">
+            <button type="button" class="btn-paste-helper" onclick="pasteToField('input-user')" title="Paste from clipboard" tabindex="0">
               <i class="fa-solid fa-paste"></i> Paste
             </button>
           </div>
-          <input type="text" class="form-input" id="input-user" placeholder="Username" value="" />
+          <input type="text" class="form-input" id="input-user" placeholder="Username" value="" tabindex="0" />
         </div>
 
         <div class="form-group">
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
             <label style="margin-bottom: 0;">Password</label>
-            <button type="button" class="btn-paste-helper" onclick="pasteToField('input-pass')" title="Paste from clipboard">
+            <button type="button" class="btn-paste-helper" onclick="pasteToField('input-pass')" title="Paste from clipboard" tabindex="0">
               <i class="fa-solid fa-paste"></i> Paste
             </button>
           </div>
-          <input type="password" class="form-input" id="input-pass" placeholder="Password" value="" />
+          <input type="password" class="form-input" id="input-pass" placeholder="Password" value="" tabindex="0" />
         </div>
 
         <div id="login-error-msg" style="color: #ef4444; font-size: 12px; display: none;"></div>
 
-        <button class="btn-primary" id="btn-save-account" onclick="saveAndConnectAccount()">
+        <button class="btn-primary" id="btn-save-account" onclick="saveAndConnectAccount()" tabindex="0">
           <i class="fa-solid fa-bolt"></i> Connect & Save Playlist
         </button>
 
@@ -1652,7 +1707,7 @@
           <i class="fa-solid fa-play"></i> Continue as Guest (Watch Free Channels)
         </button>
 
-        <button class="btn-ghost" id="btn-cancel-account" onclick="closeAddAccountScreen()" style="display: none;">
+        <button class="btn-ghost" id="btn-cancel-account" onclick="closeAddAccountScreen()" tabindex="0" style="display: none;">
           Cancel
         </button>
       </div>
@@ -1821,12 +1876,32 @@
       accounts = [];
     }
 
+    // Synchronous Android Native Storage Check at load (survives all app restarts & port changes)
+    if (accounts.length === 0 && window.AndroidNativeStorage && typeof window.AndroidNativeStorage.getAccounts === 'function') {
+      try {
+        const nativeRaw = window.AndroidNativeStorage.getAccounts();
+        if (nativeRaw && nativeRaw.trim() && nativeRaw.trim() !== '[]') {
+          const parsed = JSON.parse(nativeRaw);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            accounts = parsed;
+            try { localStorage.setItem('iptv_accounts', JSON.stringify(accounts)); } catch (e) {}
+          }
+        }
+      } catch (e) {}
+    }
+
     let activeAccountIndex = 0;
     try {
       activeAccountIndex = parseInt(localStorage.getItem('iptv_active_acc_idx') || '0', 10);
       if (isNaN(activeAccountIndex)) activeAccountIndex = 0;
     } catch (e) {
       activeAccountIndex = 0;
+    }
+    if (activeAccountIndex === 0 && window.AndroidNativeStorage && typeof window.AndroidNativeStorage.getActiveAccountIndex === 'function') {
+      try {
+        const nativeIdx = window.AndroidNativeStorage.getActiveAccountIndex();
+        if (!isNaN(nativeIdx) && nativeIdx >= 0) activeAccountIndex = nativeIdx;
+      } catch (e) {}
     }
 
     let favorites = [];
@@ -1835,6 +1910,15 @@
       if (!Array.isArray(favorites)) favorites = [];
     } catch (e) {
       favorites = [];
+    }
+    if (favorites.length === 0 && window.AndroidNativeStorage && typeof window.AndroidNativeStorage.getFavorites === 'function') {
+      try {
+        const nativeFavs = JSON.parse(window.AndroidNativeStorage.getFavorites() || '[]');
+        if (Array.isArray(nativeFavs) && nativeFavs.length > 0) {
+          favorites = nativeFavs;
+          try { localStorage.setItem('iptv_favorites', JSON.stringify(favorites)); } catch (e) {}
+        }
+      } catch (e) {}
     }
 
     // Persistent cache for calculated series total runtimes
@@ -1880,6 +1964,27 @@
       }
     } catch (e) {
       watchProgress = { movies: {}, series: {}, episodes: {} };
+    }
+
+    if (Object.keys(watchProgress.movies).length === 0 && Object.keys(watchProgress.series).length === 0 && window.AndroidNativeStorage && typeof window.AndroidNativeStorage.getWatchProgress === 'function') {
+      try {
+        const nativeWP = JSON.parse(window.AndroidNativeStorage.getWatchProgress() || '{}');
+        if (typeof nativeWP === 'object' && nativeWP !== null) {
+          watchProgress.movies = (typeof nativeWP.movies === 'object' && nativeWP.movies) ? nativeWP.movies : {};
+          watchProgress.series = (typeof nativeWP.series === 'object' && nativeWP.series) ? nativeWP.series : {};
+          watchProgress.episodes = (typeof nativeWP.episodes === 'object' && nativeWP.episodes) ? nativeWP.episodes : {};
+        }
+      } catch (e) {}
+    }
+
+    function persistWatchProgress() {
+      const jsonStr = JSON.stringify(watchProgress);
+      try { localStorage.setItem('iptv_watch_progress', jsonStr); } catch (e) {}
+      try {
+        if (window.AndroidNativeStorage && typeof window.AndroidNativeStorage.saveWatchProgress === 'function') {
+          window.AndroidNativeStorage.saveWatchProgress(jsonStr);
+        }
+      } catch (e) {}
     }
 
     let currentSection = 'live'; // 'live' | 'movies' | 'series' | 'favorites' | 'watched'
@@ -1974,27 +2079,68 @@
     // -------------------------------------------------------------
     function saveAccountsLocally(updatedAccounts) {
       accounts = updatedAccounts;
-      localStorage.setItem('iptv_accounts', JSON.stringify(accounts));
-      // Also persist to server disk (survives port changes and browser storage wipes)
+      const jsonStr = JSON.stringify(accounts);
+      try {
+        localStorage.setItem('iptv_accounts', jsonStr);
+      } catch (e) {}
+
+      // 1. Android Native Storage Bridge (SharedPreferences + Context filesDir)
+      try {
+        if (window.AndroidNativeStorage && typeof window.AndroidNativeStorage.saveAccounts === 'function') {
+          window.AndroidNativeStorage.saveAccounts(jsonStr);
+        }
+        if (window.AndroidNativeStorage && typeof window.AndroidNativeStorage.saveActiveAccountIndex === 'function') {
+          window.AndroidNativeStorage.saveActiveAccountIndex(activeAccountIndex);
+        }
+      } catch (err) {
+        console.warn('Native Android accounts save notice:', err);
+      }
+
+      // 2. Also persist to internal HTTP server disk (/api/accounts)
       fetch('/api/accounts', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(accounts)
+        body: jsonStr
       }).catch(err => console.warn('Disk accounts save notice:', err));
     }
 
     async function initAccounts() {
+      // 0. Synchronize from Android Native Storage Bridge (instant & synchronous)
+      try {
+        if (window.AndroidNativeStorage && typeof window.AndroidNativeStorage.getAccounts === 'function') {
+          const nativeRaw = window.AndroidNativeStorage.getAccounts();
+          if (nativeRaw && nativeRaw.trim() && nativeRaw.trim() !== '[]') {
+            const parsed = JSON.parse(nativeRaw);
+            if (Array.isArray(parsed) && parsed.length > 0) {
+              accounts = parsed;
+              try { localStorage.setItem('iptv_accounts', JSON.stringify(accounts)); } catch (e) {}
+            }
+          }
+          if (typeof window.AndroidNativeStorage.getActiveAccountIndex === 'function') {
+            const nativeIdx = window.AndroidNativeStorage.getActiveAccountIndex();
+            if (nativeIdx !== undefined && nativeIdx !== null && !isNaN(nativeIdx) && nativeIdx >= 0) {
+              activeAccountIndex = nativeIdx;
+            }
+          }
+        }
+      } catch (e) {
+        console.warn('Native Android accounts init notice:', e);
+      }
+
       // 1. Synchronize with persistent server/disk storage (/api/accounts)
-      // Disk storage is the permanent ground truth across port changes, browser restarts, and DMG runs
+      // Disk storage is the permanent ground truth across port changes, browser restarts, and DMG/TV runs
       try {
         const diskRes = await fetch('/api/accounts');
         if (diskRes.ok) {
           const diskAccounts = await diskRes.json();
           if (Array.isArray(diskAccounts) && diskAccounts.length > 0) {
             accounts = diskAccounts;
-            localStorage.setItem('iptv_accounts', JSON.stringify(accounts));
+            try { localStorage.setItem('iptv_accounts', JSON.stringify(accounts)); } catch (e) {}
+            if (window.AndroidNativeStorage && typeof window.AndroidNativeStorage.saveAccounts === 'function') {
+              window.AndroidNativeStorage.saveAccounts(JSON.stringify(accounts));
+            }
           } else if (accounts.length > 0) {
-            // Local storage has accounts but disk storage is empty -> sync to disk
+            // Local/native storage has accounts but disk storage is empty -> sync to disk
             saveAccountsLocally(accounts);
           }
         }
@@ -2031,6 +2177,7 @@
       document.getElementById('screen-browse').classList.remove('active');
       document.getElementById('screen-login').classList.add('active');
       document.getElementById('btn-cancel-account').style.display = 'none';
+      updateRemoteUrlBanner();
       dismissSplashScreen();
     }
 
@@ -2043,15 +2190,20 @@
 
     function updatePlaylistUI() {
       const acc = getActiveAccount();
-      document.getElementById('current-playlist-label').textContent = isGuestMode ? '🌟 Free Channels' : (acc.name || 'Account');
+      const currentName = isGuestMode ? '🌟 Free Channels' : (acc.name || 'Account');
+      const labelEl = document.getElementById('current-playlist-label');
+      if (labelEl) labelEl.textContent = currentName;
 
       const container = document.getElementById('playlist-list-container');
+      if (!container) return;
       container.innerHTML = '';
 
       // 1. Configured IPTV Accounts
       accounts.forEach((item, idx) => {
         const div = document.createElement('div');
         div.className = `playlist-item ${(!isGuestMode && idx === activeAccountIndex) ? 'active' : ''}`;
+        div.setAttribute('tabindex', '0');
+        div.setAttribute('role', 'button');
         let host = 'IPTV Server';
         try { host = new URL(item.server).hostname; } catch(e){}
         div.innerHTML = `
@@ -2059,16 +2211,28 @@
             <div class="name" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${escapeHtml(item.name)}</div>
             <div class="meta" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${escapeHtml(item.user)} • ${host}</div>
           </div>
-          <div style="display: flex; align-items: center; gap: 8px; flex-shrink: 0;">
-            <i class="fa-solid fa-pen" title="Edit credentials" style="font-size: 11px; opacity: 0.7; padding: 4px; cursor: pointer;" onclick="editAccount(event, ${idx})"></i>
-            <i class="fa-solid fa-trash" title="Delete playlist" style="font-size: 11px; opacity: 0.7; padding: 4px; cursor: pointer;" onclick="deleteAccount(event, ${idx})"></i>
+          <div style="display: flex; align-items: center; gap: 6px; flex-shrink: 0;">
+            <button type="button" class="playlist-action-btn" tabindex="0" title="Edit credentials" onclick="editAccount(event, ${idx})">
+              <i class="fa-solid fa-pen"></i>
+            </button>
+            <button type="button" class="playlist-action-btn" tabindex="0" title="Delete playlist" onclick="deleteAccount(event, ${idx})">
+              <i class="fa-solid fa-trash"></i>
+            </button>
           </div>
         `;
         div.onclick = (e) => {
-          if (e.target.closest('.fa-trash') || e.target.closest('.fa-pen')) return;
+          if (e.target.closest('.playlist-action-btn')) return;
           isGuestMode = false;
           localStorage.removeItem('iptv_is_guest');
           selectAccount(idx);
+        };
+        div.onkeydown = (e) => {
+          if (e.key === 'Enter') {
+            if (e.target.closest('.playlist-action-btn')) return;
+            isGuestMode = false;
+            localStorage.removeItem('iptv_is_guest');
+            selectAccount(idx);
+          }
         };
         container.appendChild(div);
       });
@@ -2076,6 +2240,8 @@
       // 2. Free Channels / Guest Option
       const guestDiv = document.createElement('div');
       guestDiv.className = `playlist-item ${isGuestMode ? 'active' : ''}`;
+      guestDiv.setAttribute('tabindex', '0');
+      guestDiv.setAttribute('role', 'button');
       guestDiv.innerHTML = `
         <div>
           <div class="name">🌟 Free Channels</div>
@@ -2085,14 +2251,29 @@
       guestDiv.onclick = () => {
         loginAsGuest();
       };
+      guestDiv.onkeydown = (e) => {
+        if (e.key === 'Enter') loginAsGuest();
+      };
       container.appendChild(guestDiv);
     }
 
     function togglePlaylistDropdown() {
       const dd = document.getElementById('playlist-dropdown');
       const sel = document.getElementById('playlist-selector');
-      if (dd) dd.classList.toggle('open');
-      if (sel) sel.classList.toggle('open');
+      if (!dd) return;
+      const isOpen = dd.classList.contains('open');
+      if (isOpen) {
+        dd.classList.remove('open');
+        sel?.classList.remove('open');
+        document.getElementById('btn-playlist-current')?.focus();
+      } else {
+        dd.classList.add('open');
+        sel?.classList.add('open');
+        setTimeout(() => {
+          const firstFocusable = dd.querySelector('.playlist-item, .playlist-add-btn');
+          firstFocusable?.focus();
+        }, 50);
+      }
     }
 
     window.addEventListener('click', (e) => {
@@ -2104,7 +2285,12 @@
 
     function selectAccount(idx) {
       activeAccountIndex = idx;
-      localStorage.setItem('iptv_active_acc_idx', idx.toString());
+      try { localStorage.setItem('iptv_active_acc_idx', idx.toString()); } catch (e) {}
+      try {
+        if (window.AndroidNativeStorage && typeof window.AndroidNativeStorage.saveActiveAccountIndex === 'function') {
+          window.AndroidNativeStorage.saveActiveAccountIndex(idx);
+        }
+      } catch (e) {}
       document.getElementById('playlist-dropdown')?.classList.remove('open');
       document.getElementById('playlist-selector')?.classList.remove('open');
       updatePlaylistUI();
@@ -2119,7 +2305,12 @@
       accounts.splice(idx, 1);
       if (activeAccountIndex >= accounts.length) activeAccountIndex = Math.max(0, accounts.length - 1);
       saveAccountsLocally(accounts);
-      localStorage.setItem('iptv_active_acc_idx', activeAccountIndex.toString());
+      try { localStorage.setItem('iptv_active_acc_idx', activeAccountIndex.toString()); } catch (e) {}
+      try {
+        if (window.AndroidNativeStorage && typeof window.AndroidNativeStorage.saveActiveAccountIndex === 'function') {
+          window.AndroidNativeStorage.saveActiveAccountIndex(activeAccountIndex);
+        }
+      } catch (e) {}
       if (accounts.length === 0) {
         isGuestMode = true;
         localStorage.setItem('iptv_is_guest', 'true');
@@ -2129,6 +2320,17 @@
     }
 
     let editingAccountIndex = null;
+
+    function openCredentialsScreen() {
+      document.getElementById('playlist-dropdown')?.classList.remove('open');
+      document.getElementById('playlist-selector')?.classList.remove('open');
+      if (accounts.length > 0) {
+        const targetIdx = (activeAccountIndex >= 0 && activeAccountIndex < accounts.length) ? activeAccountIndex : 0;
+        editAccount(null, targetIdx);
+      } else {
+        openAddAccountScreen();
+      }
+    }
 
     function openAddAccountScreen() {
       editingAccountIndex = null;
@@ -2143,6 +2345,8 @@
       document.getElementById('input-user').value = '';
       document.getElementById('input-pass').value = '';
       document.getElementById('login-error-msg').style.display = 'none';
+      updateRemoteUrlBanner();
+      setTimeout(() => document.getElementById('input-server')?.focus(), 80);
     }
 
     function editAccount(e, idx) {
@@ -2150,7 +2354,7 @@
       const acc = accounts[idx];
       if (!acc) return;
       editingAccountIndex = idx;
-      document.getElementById('login-modal-title').textContent = 'Edit IPTV Account';
+      document.getElementById('login-modal-title').textContent = 'Edit IPTV Credentials';
       document.getElementById('playlist-dropdown')?.classList.remove('open');
       document.getElementById('playlist-selector')?.classList.remove('open');
       document.getElementById('screen-browse').classList.remove('active');
@@ -2161,6 +2365,8 @@
       document.getElementById('input-user').value = acc.user || '';
       document.getElementById('input-pass').value = acc.pass || '';
       document.getElementById('login-error-msg').style.display = 'none';
+      updateRemoteUrlBanner();
+      setTimeout(() => document.getElementById('input-server')?.focus(), 80);
     }
 
     function dismissSplashScreen() {
@@ -2260,6 +2466,11 @@
       // Persist to localStorage AND disk
       saveAccountsLocally(accounts);
       localStorage.setItem('iptv_active_acc_idx', activeAccountIndex.toString());
+      try {
+        if (window.AndroidNativeStorage && typeof window.AndroidNativeStorage.saveActiveAccountIndex === 'function') {
+          window.AndroidNativeStorage.saveActiveAccountIndex(activeAccountIndex);
+        }
+      } catch (e) {}
       isGuestMode = false;
       localStorage.removeItem('iptv_is_guest');
 
@@ -2322,9 +2533,9 @@
           })
           .catch(e => console.warn('Categories fetch notice:', e));
 
-        // 2. Fetch live streams with 6s timeout so UI never hangs
+        // 2. Fetch live streams with 45s timeout for large channel catalogs
         const streamAbortController = new AbortController();
-        const streamTimeoutId = setTimeout(() => streamAbortController.abort(), 6000);
+        const streamTimeoutId = setTimeout(() => streamAbortController.abort(), 45000);
         const liveStreamsRes = await fetch(`/api/proxy?url=${encodeURIComponent(`${base}&action=get_live_streams`)}`, { signal: streamAbortController.signal })
           .then(r => r.json())
           .catch(err => {
@@ -2362,19 +2573,47 @@
       }
     }
 
+    let isLoadingVod = false;
+    let isLoadingSeries = false;
+
     async function fetchVodAndSeriesInBackground(base) {
       try {
-        const [vodCats, vodStreams, serCats, serStreams] = await Promise.all([
-          fetch(`/api/proxy?url=${encodeURIComponent(`${base}&action=get_vod_categories`)}`).then(r => r.json()).catch(() => []),
-          fetch(`/api/proxy?url=${encodeURIComponent(`${base}&action=get_vod_streams`)}`).then(r => r.json()).catch(() => []),
-          fetch(`/api/proxy?url=${encodeURIComponent(`${base}&action=get_series_categories`)}`).then(r => r.json()).catch(() => []),
-          fetch(`/api/proxy?url=${encodeURIComponent(`${base}&action=get_series`)}`).then(r => r.json()).catch(() => [])
-        ]);
+        // Step 1: Categories (small payloads, fast)
+        try {
+          const [vodCats, serCats] = await Promise.all([
+            fetch(`/api/proxy?url=${encodeURIComponent(`${base}&action=get_vod_categories`)}`).then(r => r.json()).catch(() => []),
+            fetch(`/api/proxy?url=${encodeURIComponent(`${base}&action=get_series_categories`)}`).then(r => r.json()).catch(() => [])
+          ]);
+          if (Array.isArray(vodCats) && vodCats.length > 0) libraryData.vodCategories = vodCats;
+          if (Array.isArray(serCats) && serCats.length > 0) libraryData.seriesCategories = serCats;
+          if (['movies', 'series'].includes(currentSection)) {
+            renderCategoriesSidebar();
+          }
+        } catch (e) {}
 
-        libraryData.vodCategories = Array.isArray(vodCats) ? vodCats : [];
-        libraryData.vodStreams = Array.isArray(vodStreams) ? vodStreams : [];
-        libraryData.seriesCategories = Array.isArray(serCats) ? serCats : [];
-        libraryData.seriesStreams = Array.isArray(serStreams) ? serStreams : [];
+        // Step 2: VOD Streams
+        isLoadingVod = true;
+        try {
+          const vodStreams = await fetch(`/api/proxy?url=${encodeURIComponent(`${base}&action=get_vod_streams`)}`).then(r => r.json()).catch(() => []);
+          if (Array.isArray(vodStreams) && vodStreams.length > 0) {
+            libraryData.vodStreams = vodStreams;
+            if (currentSection === 'movies') renderCurrentSection();
+          }
+        } catch (e) {} finally {
+          isLoadingVod = false;
+        }
+
+        // Step 3: Series Streams
+        isLoadingSeries = true;
+        try {
+          const serStreams = await fetch(`/api/proxy?url=${encodeURIComponent(`${base}&action=get_series`)}`).then(r => r.json()).catch(() => []);
+          if (Array.isArray(serStreams) && serStreams.length > 0) {
+            libraryData.seriesStreams = serStreams;
+            if (currentSection === 'series') renderCurrentSection();
+          }
+        } catch (e) {} finally {
+          isLoadingSeries = false;
+        }
 
         if (['movies', 'series'].includes(currentSection)) {
           renderCurrentSection();
@@ -2483,9 +2722,7 @@
       } else if (type === 'movie' && watchProgress.movies) {
         delete watchProgress.movies[String(id)];
       }
-      try {
-        localStorage.setItem('iptv_watch_progress', JSON.stringify(watchProgress));
-      } catch (err) {}
+      persistWatchProgress();
       renderContentGrid();
       renderCategoriesSidebar();
     }
@@ -2793,6 +3030,8 @@
         // Add "All" option
         const allBtn = document.createElement('button');
         allBtn.className = `cat-btn ${currentCategoryId === 'all' ? 'active' : ''}`;
+        allBtn.setAttribute('tabindex', '0');
+        allBtn.setAttribute('data-cat-id', 'all');
         allBtn.innerHTML = `
           <div class="cat-label-wrap">
             <span class="company-badge badge-app" title="All"><i class="fa-solid fa-tv"></i></span>
@@ -2804,6 +3043,11 @@
           currentCategoryId = 'all';
           renderCategoriesSidebar();
           renderContentGrid();
+          const target = sidebar.querySelector('.cat-btn[data-cat-id="all"]');
+          if (target) {
+            target.focus();
+            scrollElementIntoContainer(target, sidebar);
+          }
         };
         sidebar.appendChild(allBtn);
       }
@@ -2812,6 +3056,7 @@
         const btn = document.createElement('button');
         btn.className = `cat-btn ${currentCategoryId === c.category_id ? 'active' : ''}`;
         btn.setAttribute('tabindex', '0');
+        btn.setAttribute('data-cat-id', String(c.category_id));
         const badgeHtml = getCountryOrCompanyBadgeHtml(c.category_name, '');
         btn.innerHTML = `
           <div class="cat-label-wrap">
@@ -2823,6 +3068,11 @@
           currentCategoryId = c.category_id;
           renderCategoriesSidebar();
           renderContentGrid();
+          const target = sidebar.querySelector(`.cat-btn[data-cat-id="${c.category_id}"]`);
+          if (target) {
+            target.focus();
+            scrollElementIntoContainer(target, sidebar);
+          }
         };
         sidebar.appendChild(btn);
       });
@@ -2877,7 +3127,19 @@
       document.getElementById('browse-summary').textContent = `${items.length} items • ${secName}`;
 
       if (items.length === 0) {
-        if (currentSection === 'watched') {
+        if (currentSection === 'movies' && isLoadingVod) {
+          grid.innerHTML = `<div style="grid-column: 1 / -1; text-align: center; color: var(--text-muted); padding: 80px 0;">
+            <i class="fa-solid fa-spinner fa-spin" style="font-size: 36px; margin-bottom: 16px; color: var(--accent);"></i>
+            <div style="font-size: 16px; font-weight: 600; color: var(--text-main);">Loading Movies...</div>
+            <div style="font-size: 12px; margin-top: 6px; opacity: 0.8;">Fetching on-demand titles from your IPTV provider</div>
+          </div>`;
+        } else if (currentSection === 'series' && isLoadingSeries) {
+          grid.innerHTML = `<div style="grid-column: 1 / -1; text-align: center; color: var(--text-muted); padding: 80px 0;">
+            <i class="fa-solid fa-spinner fa-spin" style="font-size: 36px; margin-bottom: 16px; color: var(--accent);"></i>
+            <div style="font-size: 16px; font-weight: 600; color: var(--text-main);">Loading Series...</div>
+            <div style="font-size: 12px; margin-top: 6px; opacity: 0.8;">Fetching series catalog from your IPTV provider</div>
+          </div>`;
+        } else if (currentSection === 'watched') {
           grid.innerHTML = `<div style="grid-column: 1 / -1; text-align: center; color: var(--text-muted); padding: 60px 0;">
             <i class="fa-solid fa-clock-rotate-left" style="font-size: 38px; margin-bottom: 14px; opacity: 0.45; color: var(--accent);"></i>
             <div style="font-size: 15px; font-weight: 600; color: var(--text-main); margin-bottom: 6px;">No watch history yet</div>
@@ -3057,6 +3319,11 @@
       }
 
       localStorage.setItem('iptv_favorites', JSON.stringify(favorites));
+      try {
+        if (window.AndroidNativeStorage && typeof window.AndroidNativeStorage.saveFavorites === 'function') {
+          window.AndroidNativeStorage.saveFavorites(JSON.stringify(favorites));
+        }
+      } catch (e) {}
       renderContentGrid();
     }
 
@@ -3217,9 +3484,7 @@
         }
       }
 
-      try {
-        localStorage.setItem('iptv_watch_progress', JSON.stringify(watchProgress));
-      } catch (err) {}
+      persistWatchProgress();
     }
 
     function playItem(item) {
@@ -3644,13 +3909,11 @@
         if (playerActive) toggleFullscreen();
       } else if (e.key === 'Enter') {
         if (!playerActive && document.activeElement) {
-          if (document.activeElement.classList.contains('item-card') ||
-              document.activeElement.classList.contains('episode-card') ||
-              document.activeElement.classList.contains('season-tab-btn') ||
-              document.activeElement.classList.contains('cat-btn') ||
-              document.activeElement.classList.contains('nav-tab')) {
+          const clickTarget = document.activeElement.closest?.('.item-card, .episode-card, .season-tab-btn, .cat-btn, .nav-tab, .playlist-item, .playlist-action-btn, .playlist-add-btn, .btn-paste-helper') ||
+            (typeof document.activeElement.click === 'function' && document.activeElement.tagName !== 'BODY' ? document.activeElement : null);
+          if (clickTarget) {
             e.preventDefault();
-            document.activeElement.click();
+            clickTarget.click();
           }
         }
       } else if (e.key === 'Escape' || e.key === 'Backspace') {
@@ -3660,6 +3923,14 @@
         } else if (document.getElementById('series-modal-backdrop')?.classList.contains('open')) {
           e.preventDefault();
           closeSeriesModal();
+        } else if (document.getElementById('playlist-dropdown')?.classList.contains('open')) {
+          e.preventDefault();
+          togglePlaylistDropdown();
+        } else if (document.getElementById('screen-login')?.classList.contains('active') && (accounts.length > 0 || isGuestMode)) {
+          if (e.key === 'Escape') {
+            e.preventDefault();
+            closeAddAccountScreen();
+          }
         }
       }
 
@@ -3674,6 +3945,10 @@
         const searchInput = document.getElementById('global-search-input');
         const seriesModalBackdrop = document.getElementById('series-modal-backdrop');
         const isSeriesModalOpen = seriesModalBackdrop && seriesModalBackdrop.classList.contains('open');
+        const playlistDd = document.getElementById('playlist-dropdown');
+        const isPlaylistDdOpen = playlistDd && playlistDd.classList.contains('open');
+        const loginScreen = document.getElementById('screen-login');
+        const isLoginOpen = loginScreen && loginScreen.classList.contains('active');
 
         // Series modal navigation
         if (isSeriesModalOpen) {
@@ -3798,6 +4073,137 @@
           }
         }
 
+        // Playlist dropdown navigation
+        if (isPlaylistDdOpen) {
+          const ddItems = Array.from(playlistDd.querySelectorAll('.playlist-item, .playlist-action-btn, .playlist-add-btn')).filter(el => el.offsetParent !== null);
+          const activeIdx = ddItems.indexOf(active);
+
+          if (e.key === 'ArrowDown') {
+            e.preventDefault();
+            if (active && active.classList.contains('playlist-item')) {
+              const nextItem = ddItems.slice(activeIdx + 1).find(el => el.classList.contains('playlist-item') || el.classList.contains('playlist-add-btn'));
+              if (nextItem) nextItem.focus();
+            } else if (active && active.classList.contains('playlist-action-btn')) {
+              const nextItem = ddItems.slice(activeIdx + 1).find(el => el.classList.contains('playlist-item') || el.classList.contains('playlist-add-btn'));
+              if (nextItem) nextItem.focus();
+            } else if (active && active.classList.contains('playlist-add-btn')) {
+              // At bottom of dropdown
+            } else if (ddItems.length > 0) {
+              ddItems[0].focus();
+            }
+          } else if (e.key === 'ArrowUp') {
+            e.preventDefault();
+            if (active && active.classList.contains('playlist-add-btn')) {
+              const prevItem = ddItems.slice(0, activeIdx).reverse().find(el => el.classList.contains('playlist-item'));
+              if (prevItem) prevItem.focus();
+            } else if (active && active.classList.contains('playlist-action-btn')) {
+              const currentItem = active.closest('.playlist-item');
+              const itemIdx = ddItems.indexOf(currentItem);
+              const prevItem = ddItems.slice(0, itemIdx).reverse().find(el => el.classList.contains('playlist-item'));
+              if (prevItem) prevItem.focus();
+              else document.getElementById('btn-playlist-current')?.focus();
+            } else if (active && active.classList.contains('playlist-item')) {
+              const prevItem = ddItems.slice(0, activeIdx).reverse().find(el => el.classList.contains('playlist-item'));
+              if (prevItem) {
+                prevItem.focus();
+              } else {
+                togglePlaylistDropdown();
+                document.getElementById('btn-playlist-current')?.focus();
+              }
+            } else {
+              document.getElementById('btn-playlist-current')?.focus();
+            }
+          } else if (e.key === 'ArrowRight') {
+            if (active && active.classList.contains('playlist-item')) {
+              const actions = Array.from(active.querySelectorAll('.playlist-action-btn'));
+              if (actions.length > 0) {
+                e.preventDefault();
+                actions[0].focus();
+              }
+            } else if (active && active.classList.contains('playlist-action-btn')) {
+              const parent = active.closest('.playlist-item');
+              const actions = Array.from(parent?.querySelectorAll('.playlist-action-btn') || []);
+              const aIdx = actions.indexOf(active);
+              if (aIdx !== -1 && aIdx < actions.length - 1) {
+                e.preventDefault();
+                actions[aIdx + 1].focus();
+              }
+            }
+          } else if (e.key === 'ArrowLeft') {
+            if (active && active.classList.contains('playlist-action-btn')) {
+              e.preventDefault();
+              const parent = active.closest('.playlist-item');
+              const actions = Array.from(parent?.querySelectorAll('.playlist-action-btn') || []);
+              const aIdx = actions.indexOf(active);
+              if (aIdx > 0) {
+                actions[aIdx - 1].focus();
+              } else if (parent) {
+                parent.focus();
+              }
+            } else if (active && active.classList.contains('playlist-item')) {
+              e.preventDefault();
+              togglePlaylistDropdown();
+              document.getElementById('btn-playlist-current')?.focus();
+            }
+          }
+          return;
+        }
+
+        // Login / Edit Credentials Screen Navigation (Active when focused inside the form)
+        if (isLoginOpen && active && (active.closest('#screen-login') || active.classList.contains('form-input') || active.classList.contains('btn-paste-helper') || active.classList.contains('btn-primary') || (active.classList.contains('btn-ghost') && active.closest('#screen-login')))) {
+          const formElements = [
+            document.getElementById('input-account-name'),
+            document.getElementById('input-server'),
+            document.getElementById('input-user'),
+            document.getElementById('input-pass'),
+            document.getElementById('btn-save-account'),
+            document.getElementById('btn-guest-login'),
+            document.getElementById('btn-cancel-account')
+          ].filter(el => el && el.offsetParent !== null && window.getComputedStyle(el).display !== 'none');
+
+          const formIdx = formElements.indexOf(active);
+
+          if (e.key === 'ArrowDown') {
+            if (formIdx !== -1 && formIdx < formElements.length - 1) {
+              e.preventDefault();
+              formElements[formIdx + 1].focus();
+            } else if (formIdx === -1 && formElements.length > 0) {
+              e.preventDefault();
+              formElements[0].focus();
+            }
+          } else if (e.key === 'ArrowUp') {
+            if (formIdx > 0) {
+              e.preventDefault();
+              formElements[formIdx - 1].focus();
+            } else if (formIdx === 0) {
+              // Up from top input returns focus to the navbar
+              e.preventDefault();
+              const activeNav = document.querySelector('#main-nav-tabs .nav-tab.active') || navTabs[0];
+              activeNav?.focus();
+            } else if (formIdx === -1 && formElements.length > 0) {
+              e.preventDefault();
+              formElements[0].focus();
+            }
+          } else if (e.key === 'ArrowRight') {
+            if (active && active.classList.contains('form-input')) {
+              const pasteBtn = active.closest('.form-group')?.querySelector('.btn-paste-helper');
+              if (pasteBtn && pasteBtn !== active) {
+                e.preventDefault();
+                pasteBtn.focus();
+              }
+            }
+          } else if (e.key === 'ArrowLeft') {
+            if (active && active.classList.contains('btn-paste-helper')) {
+              const input = active.closest('.form-group')?.querySelector('.form-input');
+              if (input) {
+                e.preventDefault();
+                input.focus();
+              }
+            }
+          }
+          return;
+        }
+
     function scrollElementIntoContainer(el, container) {
       if (!el || !container) return;
       const cRect = container.getBoundingClientRect();
@@ -3868,28 +4274,33 @@
           }
         }
         // 2. Navigation within Categories Sidebar
-        else if (active && active.classList.contains('cat-btn')) {
-          const catIdx = catButtons.indexOf(active);
+        else if (active && (active.classList.contains('cat-btn') || active.closest('.cat-btn') || active.closest('#category-sidebar'))) {
+          const catBtn = active.classList.contains('cat-btn') ? active : (active.closest('.cat-btn') || catButtons[0]);
+          const catIdx = catButtons.indexOf(catBtn);
           const gridContainer = document.getElementById('grid-container');
+
           if (e.key === 'ArrowRight') {
-            if (cards.length > 0) {
-              e.preventDefault();
-              cards[0].focus();
-              scrollElementIntoContainer(cards[0], gridContainer);
+            e.preventDefault();
+            const freshCards = Array.from(grid?.querySelectorAll('.item-card') || []);
+            if (freshCards.length > 0) {
+              freshCards[0].focus();
+              scrollElementIntoContainer(freshCards[0], gridContainer);
+            } else {
+              const firstActionBtn = grid?.querySelector('button');
+              if (firstActionBtn) firstActionBtn.focus();
             }
           } else if (e.key === 'ArrowDown') {
+            e.preventDefault();
             if (catIdx !== -1 && catIdx < catButtons.length - 1) {
-              e.preventDefault();
               catButtons[catIdx + 1].focus();
               scrollElementIntoContainer(catButtons[catIdx + 1], catSidebar);
             }
           } else if (e.key === 'ArrowUp') {
+            e.preventDefault();
             if (catIdx > 0) {
-              e.preventDefault();
               catButtons[catIdx - 1].focus();
               scrollElementIntoContainer(catButtons[catIdx - 1], catSidebar);
             } else {
-              e.preventDefault();
               const activeNav = document.querySelector('#main-nav-tabs .nav-tab.active') || navTabs[0];
               activeNav?.focus();
             }
@@ -3912,7 +4323,10 @@
             }
           } else if (e.key === 'ArrowDown') {
             e.preventDefault();
-            if (currentSection === 'search') {
+            if (isLoginOpen) {
+              const firstInput = document.getElementById('input-server') || document.getElementById('input-account-name');
+              firstInput?.focus();
+            } else if (currentSection === 'search') {
               searchInput?.focus();
             } else {
               const activeCat = catSidebar?.querySelector('.cat-btn.active') || catButtons[0];
@@ -3943,13 +4357,20 @@
             }
           } else if (e.key === 'ArrowDown') {
             e.preventDefault();
-            const activeCat = catSidebar?.querySelector('.cat-btn.active') || catButtons[0];
-            if (activeCat) {
-              activeCat.focus();
-              scrollElementIntoContainer(activeCat, catSidebar);
-            } else if (cards.length > 0) {
-              cards[0].focus();
-              scrollElementIntoContainer(cards[0], gridContainer);
+            if (isLoginOpen) {
+              const firstInput = document.getElementById('input-server') || document.getElementById('input-account-name');
+              firstInput?.focus();
+            } else if (active.id === 'btn-playlist-current') {
+              togglePlaylistDropdown();
+            } else {
+              const activeCat = catSidebar?.querySelector('.cat-btn.active') || catButtons[0];
+              if (activeCat) {
+                activeCat.focus();
+                scrollElementIntoContainer(activeCat, catSidebar);
+              } else if (cards.length > 0) {
+                cards[0].focus();
+                scrollElementIntoContainer(cards[0], gridContainer);
+              }
             }
           }
         }
@@ -3970,6 +4391,43 @@
             e.preventDefault();
             const activeNav = document.querySelector('#main-nav-tabs .nav-tab.active') || navTabs[0];
             activeNav?.focus();
+          }
+        }
+        // 6. Fallback navigation when focus is lost or on body
+        else {
+          e.preventDefault();
+          if (isLoginOpen) {
+            const firstInput = document.getElementById('input-server') || document.getElementById('input-account-name');
+            firstInput?.focus();
+          } else if (e.key === 'ArrowRight') {
+            const freshCards = Array.from(grid?.querySelectorAll('.item-card') || []);
+            if (freshCards.length > 0) {
+              freshCards[0].focus();
+              scrollElementIntoContainer(freshCards[0], document.getElementById('grid-container'));
+            } else {
+              const activeCat = catSidebar?.querySelector('.cat-btn.active') || catButtons[0];
+              activeCat?.focus();
+            }
+          } else if (e.key === 'ArrowDown') {
+            const activeCat = catSidebar?.querySelector('.cat-btn.active') || catButtons[0];
+            if (activeCat) {
+              activeCat.focus();
+              scrollElementIntoContainer(activeCat, catSidebar);
+            } else {
+              const freshCards = Array.from(grid?.querySelectorAll('.item-card') || []);
+              if (freshCards.length > 0) freshCards[0].focus();
+            }
+          } else if (e.key === 'ArrowLeft') {
+            const activeCat = catSidebar?.querySelector('.cat-btn.active') || catButtons[0];
+            if (activeCat) {
+              activeCat.focus();
+              scrollElementIntoContainer(activeCat, catSidebar);
+            }
+          } else {
+            const activeNav = document.querySelector('#main-nav-tabs .nav-tab.active') || navTabs[0];
+            if (activeNav) {
+              activeNav.focus();
+            }
           }
         }
       }
@@ -3995,14 +4453,120 @@
       const playerActive = document.getElementById('screen-player').classList.contains('active');
       const seriesModalBackdrop = document.getElementById('series-modal-backdrop');
       const seriesModalOpen = seriesModalBackdrop && seriesModalBackdrop.classList.contains('open');
+      const loginActive = document.getElementById('screen-login').classList.contains('active');
+      const playlistDd = document.getElementById('playlist-dropdown');
+      const isPlaylistDdOpen = playlistDd && playlistDd.classList.contains('open');
+
       if (playerActive) {
         closePlayer();
         return true;
       } else if (seriesModalOpen) {
         closeSeriesModal();
         return true;
+      } else if (isPlaylistDdOpen) {
+        togglePlaylistDropdown();
+        return true;
+      } else if (loginActive && (accounts.length > 0 || isGuestMode)) {
+        closeAddAccountScreen();
+        return true;
       }
       return false;
+    };
+
+    // -------------------------------------------------------------
+    // WIRELESS LAPTOP REMOTE & KEYBOARD HANDLERS
+    // -------------------------------------------------------------
+    function updateRemoteUrlBanner() {
+      try {
+        const ip = (window.AndroidNativeStorage && typeof window.AndroidNativeStorage.getDeviceIp === 'function')
+          ? window.AndroidNativeStorage.getDeviceIp()
+          : (window.location.hostname || '127.0.0.1');
+        const port = (window.AndroidNativeStorage && typeof window.AndroidNativeStorage.getServerPort === 'function')
+          ? window.AndroidNativeStorage.getServerPort()
+          : (window.location.port || '9876');
+        const display = document.getElementById('remote-url-display');
+        if (display) {
+          display.textContent = `http://${ip}:${port}/remote`;
+        }
+      } catch (e) {}
+    }
+
+    window.handleRemoteKey = function(key, text) {
+      const activeEl = document.activeElement;
+
+      if (key === 'UP') {
+        window.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true }));
+      } else if (key === 'DOWN') {
+        window.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+      } else if (key === 'LEFT') {
+        window.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true }));
+      } else if (key === 'RIGHT') {
+        window.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+      } else if (key === 'OK') {
+        if (activeEl && typeof activeEl.click === 'function' && activeEl.tagName !== 'BODY') {
+          activeEl.click();
+        } else {
+          window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+        }
+      } else if (key === 'BACK') {
+        window.handleAndroidTvBack();
+      } else if (key === 'HOME') {
+        switchSection('live');
+      } else if (key === 'PLAY') {
+        const video = document.getElementById('video-player');
+        if (video) {
+          if (video.paused) video.play(); else video.pause();
+        }
+      } else if (key === 'MUTE') {
+        const video = document.getElementById('video-player');
+        if (video) video.muted = !video.muted;
+      } else if (key === 'SECTION_LIVE') {
+        switchSection('live');
+      } else if (key === 'SECTION_MOVIES') {
+        switchSection('movies');
+      } else if (key === 'SECTION_SERIES') {
+        switchSection('series');
+      } else if (key === 'SECTION_FAV') {
+        switchSection('favorites');
+      } else if (key === 'TEXT' && text) {
+        if (activeEl && (activeEl.tagName === 'INPUT' || activeEl.tagName === 'TEXTAREA')) {
+          activeEl.value = text;
+          activeEl.dispatchEvent(new Event('input', { bubbles: true }));
+        } else {
+          switchSection('search');
+          const searchInput = document.getElementById('global-search-input');
+          if (searchInput) {
+            searchInput.value = text;
+            searchInput.dispatchEvent(new Event('input', { bubbles: true }));
+            handleSearch(text);
+          }
+        }
+      }
+    };
+
+    window.handleRemoteCredentials = function(jsonStr) {
+      try {
+        const data = typeof jsonStr === 'string' ? JSON.parse(jsonStr) : jsonStr;
+        if (!data || !data.server || !data.user || !data.pass) return;
+
+        openAddAccountScreen();
+
+        const nameInput = document.getElementById('input-account-name');
+        const serverInput = document.getElementById('input-server');
+        const userInput = document.getElementById('input-user');
+        const passInput = document.getElementById('input-pass');
+
+        if (nameInput) nameInput.value = data.name || 'My IPTV';
+        if (serverInput) serverInput.value = data.server;
+        if (userInput) userInput.value = data.user;
+        if (passInput) passInput.value = data.pass;
+
+        setTimeout(() => {
+          saveAndConnectAccount();
+        }, 200);
+      } catch (err) {
+        console.error('Remote credentials error:', err);
+      }
     };
 
     // -------------------------------------------------------------

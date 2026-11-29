@@ -685,6 +685,7 @@ const server = http.createServer((req, res) => {
   // Static files
   let reqPath = parsedUrl.pathname;
   if (reqPath === '/' || reqPath === '') reqPath = '/index.html';
+  if (reqPath === '/remote' || reqPath === '/keyboard') reqPath = '/remote.html';
 
   const filePath = path.join(__dirname, reqPath);
   const ext = path.extname(filePath).toLowerCase();
