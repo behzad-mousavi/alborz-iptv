@@ -38,8 +38,37 @@ Although mobile/TV development is outside my primary tech stack, I created this 
   - 10-foot UI designed specifically for television screens with independent category and channel scrolling.
   - Light and Dark mode toggle.
   - Fast search across channels, movies, and series.
+- **Wireless Web Remote & Keyboard Passthrough**:
+  - Control your TV directly from your laptop or phone on local Wi-Fi via `http://<device-ip>:9876/remote` (or laptop companion `http://localhost:8080/remote`).
+  - **Laptop Keyboard Control**: Use your laptop's physical keyboard (`↑`, `↓`, `←`, `→`, `Enter`, `Esc`, `Space`, `H`, `M`) to control TV navigation and playback.
+  - **One-Click Credentials Sender**: Paste Xtream server URL, username, and password from your laptop directly into the TV app.
 - **Brand & Logo**:
-  - Inspired by the iconic snow-capped peak of Mount Damavand in the Alborz mountain range.
+  - Inspired by the iconic snow-capped peak of Mount Damavand in the Alborz mountain range, restored with the authentic historical Iranian Lion and Sun (شیر و خورشید) emblem.
+
+---
+
+## 📸 Screenshots
+
+### 📺 10-Foot Television & Desktop Interface
+<p align="center">
+  <img src="assets/screenshots/live-tv-channels.png" alt="Live TV Channels & Category Navigation" width="100%" />
+</p>
+
+<p align="center">
+  <img src="assets/screenshots/movies-catalog.png" alt="Movies VOD Catalog & Poster Grid" width="100%" />
+</p>
+
+### 📱 Wireless Remote Controller & Credentials Setup
+<p align="center">
+  <img src="assets/screenshots/wireless-remote.png" alt="Wireless Web Remote & Laptop Keyboard Passthrough" width="46%" />
+  &nbsp;&nbsp;&nbsp;&nbsp;
+  <img src="assets/screenshots/wireless-remote-creds.png" alt="Remote Credentials Sender" width="46%" />
+</p>
+
+### 🔑 Xtream Codes Account Setup
+<p align="center">
+  <img src="assets/screenshots/add-account-screen.png" alt="Add IPTV Account Modal with Paste Helpers" width="100%" />
+</p>
 
 ---
 
@@ -58,10 +87,10 @@ Although mobile/TV development is outside my primary tech stack, I created this 
 
 Pre-built binaries are available under [GitHub Releases](../../releases):
 - **Android TV APK**: `iptv.apk` (Install via Downloader app or ADB)
-- **Windows Setup Installer**: `Alborz-IPTV-Setup-1.1.0.exe`
-- **Windows Portable**: `Alborz-IPTV-windows-x64.zip`
 - **macOS Apple Silicon**: `Alborz-IPTV-macos-arm64.dmg`
 - **macOS Intel**: `Alborz-IPTV-macos-x64.dmg`
+- **Windows Setup Installer**: `Alborz-IPTV-Setup-1.1.0.exe`
+- **Windows Portable**: `Alborz-IPTV-windows-x64.zip`
 
 ---
 
