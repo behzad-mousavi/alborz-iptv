@@ -5,7 +5,7 @@ const path = require('path');
 const url = require('url');
 const { spawn } = require('child_process');
 
-const PORT = process.env.PORT ? parseInt(process.env.PORT, 10) : 3000;
+let PORT = process.env.PORT ? parseInt(process.env.PORT, 10) : 3000;
 const MIME_TYPES = {
   '.html': 'text/html; charset=UTF-8',
   '.css': 'text/css',
@@ -702,6 +702,24 @@ const server = http.createServer((req, res) => {
   });
 });
 
-server.listen(PORT, () => {
-  console.log(`IPTV TV UI Simulator with Fully Automatic A/V Lock running at http://localhost:${PORT}`);
-});
+function listenWithFallback(targetPort) {
+  server.once('error', (err) => {
+    if (err.code === 'EADDRINUSE') {
+      const nextPort = targetPort === 3000 ? 34567 : (targetPort < 34600 ? targetPort + 1 : 0);
+      console.warn(`[Proxy Server] Port ${targetPort} is in use (${err.message}), falling back to port ${nextPort}...`);
+      listenWithFallback(nextPort);
+    } else {
+      console.error('[Proxy Server] Server error:', err);
+    }
+  });
+
+  server.listen(targetPort, '127.0.0.1', () => {
+    PORT = server.address().port;
+    process.env.PORT = PORT.toString();
+    console.log(`[Alborz IPTV] Local streaming proxy server running at http://127.0.0.1:${PORT}`);
+  });
+}
+
+listenWithFallback(PORT);
+
+module.exports = { server };

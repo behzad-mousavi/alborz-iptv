@@ -21,27 +21,6 @@ let serverProcess = null;
 let serverPort = 3000;
 
 function startServer(callback) {
-  // Check if port 3000 is available, otherwise use dynamic port
-  const tester = http.createServer()
-    .once('error', (err) => {
-      if (err.code === 'EADDRINUSE') {
-        serverPort = 34567; // fallback port
-        startInternalServer(serverPort, callback);
-      } else {
-        startInternalServer(3000, callback);
-      }
-    })
-    .once('listening', () => {
-      tester.close(() => {
-        serverPort = 3000;
-        startInternalServer(3000, callback);
-      });
-    })
-    .listen(3000, '127.0.0.1');
-}
-
-function startInternalServer(port, callback) {
-  process.env.PORT = port.toString();
   try {
     const userData = app.getPath('userData');
     process.env.USER_DATA_DIR = userData;
@@ -56,9 +35,31 @@ function startInternalServer(port, callback) {
   } catch (e) {}
 
   try {
-    require(path.join(webDir, 'server.js'));
-    console.log(`[Alborz IPTV] Internal proxy server listening on port ${port}`);
-    setTimeout(callback, 300);
+    const { server } = require(path.join(webDir, 'server.js'));
+    let called = false;
+    const onReady = () => {
+      if (called) return;
+      called = true;
+      try {
+        const addr = server?.address();
+        if (addr && addr.port) {
+          serverPort = addr.port;
+        } else if (process.env.PORT) {
+          serverPort = parseInt(process.env.PORT, 10);
+        }
+      } catch (e) {}
+      console.log(`[Alborz IPTV] Internal proxy server listening on port ${serverPort}`);
+      callback();
+    };
+
+    if (server && server.listening) {
+      onReady();
+    } else if (server) {
+      server.once('listening', onReady);
+      setTimeout(onReady, 500);
+    } else {
+      setTimeout(callback, 300);
+    }
   } catch (err) {
     console.error('[Alborz IPTV] Failed to start internal proxy server:', err);
     callback();
