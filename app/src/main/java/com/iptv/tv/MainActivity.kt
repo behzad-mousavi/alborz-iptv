@@ -234,6 +234,27 @@ class MainActivity : ComponentActivity(), RemoteEventListener {
             }
             return true
         }
+
+        if (event.action == KeyEvent.ACTION_DOWN) {
+            when (event.keyCode) {
+                KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE, KeyEvent.KEYCODE_MEDIA_PLAY, KeyEvent.KEYCODE_MEDIA_PAUSE -> {
+                    webView.evaluateJavascript("window.handleRemoteKey && window.handleRemoteKey('PLAY', null)", null)
+                    return true
+                }
+                KeyEvent.KEYCODE_MEDIA_FAST_FORWARD -> {
+                    webView.evaluateJavascript("window.handleRemoteKey && window.handleRemoteKey('FAST_FORWARD', null)", null)
+                    return true
+                }
+                KeyEvent.KEYCODE_MEDIA_REWIND -> {
+                    webView.evaluateJavascript("window.handleRemoteKey && window.handleRemoteKey('REWIND', null)", null)
+                    return true
+                }
+                KeyEvent.KEYCODE_MEDIA_NEXT -> {
+                    webView.evaluateJavascript("window.handleRemoteKey && window.handleRemoteKey('NEXT_EPISODE', null)", null)
+                    return true
+                }
+            }
+        }
         return super.dispatchKeyEvent(event)
     }
 

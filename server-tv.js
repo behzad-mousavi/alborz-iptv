@@ -70,6 +70,7 @@ function generateHtml(ip, port) {
   const apkSizeMB = apkInfo ? apkInfo.sizeMB : '21.5';
   const apkMtime = apkInfo ? apkInfo.mtime.toLocaleString() : 'Just now';
   const directApkUrl = `http://${ip}:${port}/apk`;
+  const shortApkUrl = `http://${ip}:${port}/1`;
   const qrApiUrl = `https://api.qrserver.com/v1/create-qr-code/?size=260x260&margin=10&data=${encodeURIComponent(directApkUrl)}`;
 
   return `<!DOCTYPE html>
@@ -344,8 +345,8 @@ function generateHtml(ip, port) {
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="15" x="2" y="7" rx="2" ry="2"/><polyline points="17 2 12 7 7 2"/></svg>
         Enter This URL into "Downloader" App on TV
       </div>
-      <div class="tv-url-text" onclick="navigator.clipboard?.writeText('${directApkUrl}'); alert('URL copied to clipboard!');">${directApkUrl}</div>
-      <div class="tv-url-hint">Tip: Tap or click the URL above to copy it</div>
+      <div class="tv-url-text" onclick="navigator.clipboard?.writeText('${shortApkUrl}'); alert('URL copied to clipboard!');">${shortApkUrl}</div>
+      <div class="tv-url-hint">Fastest to type on TV remote (or use: <code style="color: #7dd3fc;">${directApkUrl}</code>)</div>
     </div>
 
     <a href="/apk" class="btn-download" download="iptv.apk">
@@ -360,9 +361,9 @@ function generateHtml(ip, port) {
           Android TV / Fire TV Steps
         </h3>
         <ol>
-          <li>Open the <strong>Downloader</strong> app on your TV (available on Google Play Store & Amazon Appstore).</li>
-          <li>In the URL field, type: <strong style="color: #38bdf8;">${directApkUrl}</strong></li>
-          <li>Click <strong>Go</strong> to download and install.</li>
+          <li>Open the <strong>Downloader</strong> app on your TV (available free on Google Play Store).</li>
+          <li>In the URL field, type: <strong style="color: #38bdf8;">${shortApkUrl}</strong></li>
+          <li>Click <strong>Go</strong> to instantly download and install!</li>
         </ol>
       </div>
 
@@ -499,8 +500,8 @@ const server = http.createServer((req, res) => {
     }
   }
 
-  // Download APK endpoint (/apk, /iptv.apk, /download, /app.apk)
-  if (['/apk', '/iptv.apk', '/download', '/app.apk', '/app-debug.apk'].includes(pathname)) {
+  // Download APK endpoint (/apk, /1, /a, /d, /tv, /iptv.apk, /download, /app.apk)
+  if (['/apk', '/1', '/a', '/d', '/tv', '/iptv.apk', '/download', '/app.apk', '/app-debug.apk'].includes(pathname)) {
     const apkInfo = getLatestApk();
     if (!apkInfo) {
       res.writeHead(404, { 'Content-Type': 'text/plain' });
@@ -561,13 +562,15 @@ const server = http.createServer((req, res) => {
 // Start listening
 server.listen(DEFAULT_PORT, '0.0.0.0', () => {
   const directApkUrl = `http://${primaryIp}:${DEFAULT_PORT}/apk`;
+  const shortApkUrl = `http://${primaryIp}:${DEFAULT_PORT}/1`;
   const webUrl = `http://${primaryIp}:${DEFAULT_PORT}/`;
 
   console.log('\n========================================================================');
   console.log('  🏔️   ALBORZ IPTV — ANDROID TV DOWNLOAD SERVER');
   console.log('========================================================================\n');
   console.log('  📺  IN "DOWNLOADER" APP ON YOUR TV, TYPE THIS SHORT URL:');
-  console.log(`      👉  ${directApkUrl}\n`);
+  console.log(`      👉  ${shortApkUrl}`);
+  console.log(`      (or: ${directApkUrl})\n`);
   console.log('  🌐  OR OPEN IN ANY TV BROWSER / PHONE:');
   console.log(`      👉  ${webUrl}\n`);
   console.log('  📦  Serving: ' + (initialApk ? initialApk.path : 'None'));

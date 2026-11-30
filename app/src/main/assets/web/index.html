@@ -829,9 +829,10 @@
     .item-card:focus,
     .item-card:focus-visible {
       border-color: #38bdf8 !important;
-      box-shadow: 0 0 16px rgba(56, 189, 248, 0.35), 0 8px 24px rgba(0, 0, 0, 0.35) !important;
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.45), 0 8px 24px rgba(0, 0, 0, 0.35) !important;
       background: var(--bg-card-hover) !important;
-      outline: none;
+      outline: 2px solid #38bdf8;
+      outline-offset: 1px;
     }
 
     .card-thumb {
@@ -1029,6 +1030,16 @@
       border-radius: 999px;
       position: relative;
       cursor: pointer;
+      outline: none;
+      transition: all 0.2s ease;
+    }
+    .seek-bar:hover,
+    .seek-bar:focus,
+    .seek-bar:focus-visible {
+      height: 8px;
+      outline: 3px solid #38bdf8;
+      outline-offset: 4px;
+      box-shadow: 0 0 16px rgba(56, 189, 248, 0.7);
     }
     .seek-fill {
       height: 100%;
@@ -1036,6 +1047,11 @@
       border-radius: 999px;
       width: 0%;
       position: relative;
+      transition: width 0.1s linear;
+    }
+    .seek-bar:focus .seek-fill,
+    .seek-bar:focus-visible .seek-fill {
+      background: #7dd3fc;
     }
     .time-display {
       font-size: 12px;
@@ -1055,13 +1071,26 @@
     .controls-left, .controls-right, .controls-center {
       display: flex;
       align-items: center;
+      gap: 16px;
+    }
+    .controls-center {
+      gap: 20px;
+      flex-shrink: 0;
+    }
+    .controls-left {
+      flex: 1;
+      min-width: 0;
       gap: 14px;
+      margin-right: 20px;
     }
 
     .player-info {
       display: flex;
       flex-direction: column;
       gap: 2px;
+      min-width: 0;
+      max-width: 380px;
+      overflow: hidden;
     }
     .player-title {
       font-size: 18px;
@@ -1070,10 +1099,21 @@
       display: flex;
       align-items: center;
       gap: 8px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .player-title span {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .player-subtitle {
       font-size: 12px;
       color: #94a3b8;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .ctrl-btn {
@@ -1089,19 +1129,32 @@
       align-items: center;
       justify-content: center;
       transition: all 0.15s;
+      outline: none;
     }
-    .ctrl-btn:hover {
-      background: rgba(255, 255, 255, 0.15);
+    .ctrl-btn:hover,
+    .ctrl-btn:focus,
+    .ctrl-btn:focus-visible {
+      background: rgba(255, 255, 255, 0.25);
       color: #38bdf8;
+      outline: 2px solid #38bdf8;
+      outline-offset: 2px;
+      transform: scale(1.15);
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.5);
     }
     .ctrl-btn.play-pause {
       font-size: 24px;
       background: rgba(56, 189, 248, 0.25);
       color: #38bdf8;
     }
-    .ctrl-btn.play-pause:hover {
+    .ctrl-btn.play-pause:hover,
+    .ctrl-btn.play-pause:focus,
+    .ctrl-btn.play-pause:focus-visible {
       background: #38bdf8;
       color: #0f172a;
+      outline: 3px solid #ffffff;
+      outline-offset: 3px;
+      transform: scale(1.22);
+      box-shadow: 0 0 20px rgba(56, 189, 248, 0.85);
     }
     .ctrl-btn.skip-btn {
       position: relative;
@@ -1124,9 +1177,14 @@
       color: #38bdf8;
       border: 1px solid rgba(56, 189, 248, 0.3);
     }
-    .ctrl-btn.next-ep-btn:hover {
+    .ctrl-btn.next-ep-btn:hover,
+    .ctrl-btn.next-ep-btn:focus,
+    .ctrl-btn.next-ep-btn:focus-visible {
       background: #38bdf8;
       color: #0f172a;
+      outline: 2px solid #ffffff;
+      outline-offset: 2px;
+      transform: scale(1.15);
     }
     .next-ep-pill-btn {
       display: inline-flex;
@@ -1143,11 +1201,17 @@
       transition: all 0.2s ease;
       white-space: nowrap;
       margin-left: 6px;
+      outline: none;
     }
-    .next-ep-pill-btn:hover {
+    .next-ep-pill-btn:hover,
+    .next-ep-pill-btn:focus,
+    .next-ep-pill-btn:focus-visible {
       background: #38bdf8;
       color: #0f172a;
-      transform: scale(1.04);
+      outline: 2px solid #ffffff;
+      outline-offset: 2px;
+      transform: scale(1.08);
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.5);
     }
 
     .volume-slider-wrapper {
@@ -1507,13 +1571,25 @@
       animation: fadeInToast 0.3s ease;
     }
     .resume-restart-link {
+      background: transparent;
+      border: none;
+      padding: 2px 6px;
       color: #38bdf8;
       text-decoration: underline;
       cursor: pointer;
       font-weight: 600;
+      font-size: 13px;
+      border-radius: 4px;
+      transition: all 0.15s;
+      outline: none;
     }
-    .resume-restart-link:hover {
+    .resume-restart-link:hover,
+    .resume-restart-link:focus,
+    .resume-restart-link:focus-visible {
+      background: rgba(56, 189, 248, 0.25);
       color: #7dd3fc;
+      outline: 2px solid #38bdf8;
+      outline-offset: 1px;
     }
     @keyframes fadeInToast {
       from { opacity: 0; transform: translate(-50%, -10px); }
@@ -1753,14 +1829,14 @@
       <div class="resume-notice-toast" id="player-resume-toast" style="display: none;">
         <i class="fa-solid fa-clock-rotate-left" style="color: #38bdf8;"></i>
         <span id="player-resume-toast-text">Resumed at 00:00</span>
-        <span class="resume-restart-link" onclick="restartPlaybackFromBeginning()">Restart from beginning</span>
+        <button type="button" class="resume-restart-link" id="btn-player-restart" onclick="restartPlaybackFromBeginning()" tabindex="0">Restart from beginning</button>
       </div>
 
       <!-- Controls Overlay -->
       <div class="player-controls" id="player-controls">
         <!-- Seek progress bar (shown for VOD/Series) -->
         <div class="seek-container" id="player-seek-container" style="display: none;">
-          <div class="seek-bar" id="seek-bar" onclick="seekVideo(event)">
+          <div class="seek-bar" id="seek-bar" tabindex="0" role="slider" aria-label="Seek video position" onclick="seekVideo(event)">
             <div class="seek-fill" id="seek-fill"></div>
           </div>
           <div class="time-display" id="time-display">00:00 / 00:00</div>
@@ -1769,7 +1845,7 @@
         <div class="controls-row">
           <!-- Left: Back Button & Title -->
           <div class="controls-left">
-            <button class="ctrl-btn" onclick="closePlayer()" title="Back (Esc)">
+            <button class="ctrl-btn" id="btn-player-back" onclick="closePlayer()" title="Back (Esc)" tabindex="0">
               <i class="fa-solid fa-arrow-left"></i>
             </button>
             <div class="player-info">
@@ -1777,47 +1853,44 @@
               <div class="player-subtitle" id="player-subtitle">Live Broadcast</div>
             </div>
             <!-- Favorite button inside player -->
-            <button class="ctrl-btn" id="player-fav-btn" onclick="togglePlayerFavorite()" title="Add to Favorites">
+            <button class="ctrl-btn" id="player-fav-btn" onclick="togglePlayerFavorite()" title="Add to Favorites" tabindex="0">
               <i class="fa-solid fa-star"></i>
-            </button>
-            <!-- Next Episode Pill Button for Series -->
-            <button class="next-ep-pill-btn" id="pill-next-episode" onclick="playNextEpisode()" title="Play Next Episode (N)" style="display: none;">
-              <i class="fa-solid fa-forward-step"></i>
-              <span id="pill-next-episode-text">Next Episode</span>
             </button>
           </div>
 
           <!-- Center: Flash Backward 10s, Play / Pause, Flash Forward 10s, Next Episode -->
           <div class="controls-center">
-            <button class="ctrl-btn skip-btn" id="btn-flash-back" onclick="flashTime(-10)" title="Flash Backward 10s (Left Arrow / J)">
+            <button class="ctrl-btn skip-btn" id="btn-flash-back" onclick="flashTime(-10)" title="Flash Backward 10s (Left Arrow / J)" tabindex="0">
               <i class="fa-solid fa-rotate-left"></i>
               <span class="skip-sec">10</span>
             </button>
 
-            <button class="ctrl-btn play-pause" id="btn-play-pause" onclick="togglePlayPause()" title="Play / Pause (Space)">
+            <button class="ctrl-btn play-pause" id="btn-play-pause" onclick="togglePlayPause()" title="Play / Pause (Space / OK)" tabindex="0">
               <i class="fa-solid fa-pause" id="play-pause-icon"></i>
             </button>
 
-            <button class="ctrl-btn skip-btn" id="btn-flash-forward" onclick="flashTime(10)" title="Flash Forward 10s (Right Arrow / L)">
+            <button class="ctrl-btn skip-btn" id="btn-flash-forward" onclick="flashTime(10)" title="Flash Forward 10s (Right Arrow / L)" tabindex="0">
               <i class="fa-solid fa-rotate-right"></i>
               <span class="skip-sec">10</span>
             </button>
 
-            <button class="ctrl-btn next-ep-btn" id="btn-next-episode" onclick="playNextEpisode()" title="Next Episode (N)" style="display: none;">
+            <!-- Next Episode Pill Button for Series -->
+            <button class="next-ep-pill-btn" id="pill-next-episode" onclick="playNextEpisode()" title="Play Next Episode (N)" style="display: none;" tabindex="0">
               <i class="fa-solid fa-forward-step"></i>
+              <span id="pill-next-episode-text">Next Episode</span>
             </button>
           </div>
 
           <!-- Right: Volume, Sound Enable/Disable, Fullscreen -->
           <div class="controls-right">
             <div class="volume-slider-wrapper">
-              <button class="ctrl-btn" id="btn-sound-mute" onclick="toggleMute()" title="Enable / Disable Sound (M)">
+              <button class="ctrl-btn" id="btn-sound-mute" onclick="toggleMute()" title="Enable / Disable Sound (M)" tabindex="0">
                 <i class="fa-solid fa-volume-high" id="sound-icon"></i>
               </button>
-              <input type="range" class="volume-range" id="volume-slider" min="0" max="1" step="0.05" value="1" oninput="changeVolume(this.value)" />
+              <input type="range" class="volume-range" id="volume-slider" min="0" max="1" step="0.05" value="1" tabindex="-1" oninput="changeVolume(this.value)" />
             </div>
 
-            <button class="ctrl-btn" id="btn-fullscreen" onclick="toggleFullscreen()" title="Fullscreen (F)">
+            <button class="ctrl-btn" id="btn-fullscreen" onclick="toggleFullscreen()" title="Fullscreen (F)" tabindex="0">
               <i class="fa-solid fa-expand" id="fullscreen-icon"></i>
             </button>
           </div>
@@ -3514,6 +3587,12 @@
         }
       }
 
+      // Remember and blur currently focused background card so pressing OK doesn't re-trigger it
+      if (document.activeElement && document.activeElement !== document.body) {
+        lastFocusedElementBeforePlayer = document.activeElement;
+        try { document.activeElement.blur(); } catch (e) {}
+      }
+
       document.getElementById('screen-player').classList.add('active');
       const itemTitle = item.name || item.title || 'Untitled';
       const playerBadge = getCountryOrCompanyBadgeHtml(itemTitle, item.series_name || '');
@@ -3529,13 +3608,16 @@
       }
       document.getElementById('player-subtitle').textContent = subTitleText;
       document.getElementById('player-seek-container').style.display = isVod ? 'flex' : 'none';
+      const flashBack = document.getElementById('btn-flash-back');
+      const flashFwd = document.getElementById('btn-flash-forward');
+      if (flashBack) flashBack.style.display = isVod ? 'flex' : 'none';
+      if (flashFwd) flashFwd.style.display = isVod ? 'flex' : 'none';
 
       // Hide resume toast initially
       const rToast = document.getElementById('player-resume-toast');
       if (rToast) rToast.style.display = 'none';
 
-      // Configure Next Episode button and pill
-      const nextEpBtn = document.getElementById('btn-next-episode');
+      // Configure Next Episode pill button
       const nextEpPill = document.getElementById('pill-next-episode');
       const nextEpText = document.getElementById('pill-next-episode-text');
 
@@ -3543,20 +3625,17 @@
       if (hasNextEp) {
         const nextEp = currentSeriesEpisodesQueue[currentEpisodeIndex + 1];
         const nextLabel = `Next: S${nextEp.season_num || nextEp.season || 1} E${nextEp.episode_num || 1}`;
-        if (nextEpBtn) {
-          nextEpBtn.style.display = 'flex';
-          nextEpBtn.title = `Next Episode: ${nextEp.title || nextLabel} (N)`;
-        }
         if (nextEpPill) {
           nextEpPill.style.display = 'inline-flex';
+          nextEpPill.title = `Next Episode: ${nextEp.title || nextLabel} (N)`;
           if (nextEpText) nextEpText.textContent = nextLabel;
         }
       } else {
-        if (nextEpBtn) nextEpBtn.style.display = 'none';
         if (nextEpPill) nextEpPill.style.display = 'none';
       }
 
       updatePlayerFavIcon();
+      showPlayerControls(false);
 
       const spinner = document.getElementById('player-spinner');
       const spinnerText = document.getElementById('player-spinner-text');
@@ -3760,37 +3839,76 @@
       video.load();
     }
 
+    let lastFocusedElementBeforePlayer = null;
+
+    function getPlayerNavigableButtons() {
+      const ids = [
+        'btn-player-back',
+        'player-fav-btn',
+        'btn-flash-back',
+        'btn-play-pause',
+        'btn-flash-forward',
+        'pill-next-episode',
+        'btn-sound-mute',
+        'btn-fullscreen'
+      ];
+      return ids
+        .map(id => document.getElementById(id))
+        .filter(el => el && el.style.display !== 'none' && el.offsetParent !== null);
+    }
+
     function closePlayer() {
       stopPlayback();
-      document.getElementById('screen-player').classList.remove('active');
+      const playerEl = document.getElementById('screen-player');
+      if (playerEl) playerEl.classList.remove('active');
+      if (controlsTimer) {
+        clearTimeout(controlsTimer);
+        controlsTimer = null;
+      }
+      setTimeout(() => {
+        if (lastFocusedElementBeforePlayer && typeof lastFocusedElementBeforePlayer.focus === 'function' && document.body.contains(lastFocusedElementBeforePlayer)) {
+          try { lastFocusedElementBeforePlayer.focus(); } catch (e) {}
+        } else {
+          const firstCard = document.querySelector('.episode-card, .item-card');
+          if (firstCard) firstCard.focus();
+        }
+        lastFocusedElementBeforePlayer = null;
+      }, 50);
     }
 
     // Play / Pause Toggle
     function togglePlayPause() {
       const video = document.getElementById('main-video');
+      if (!video) return;
       if (video.paused) {
-        video.play();
+        video.play().catch(() => {});
         updatePlayPauseIcon(true);
+        showPlayerControls();
       } else {
         video.pause();
         updatePlayPauseIcon(false);
+        showPlayerControls();
       }
     }
 
     function updatePlayPauseIcon(isPlaying) {
       const icon = document.getElementById('play-pause-icon');
-      icon.className = isPlaying ? 'fa-solid fa-pause' : 'fa-solid fa-play';
+      if (icon) {
+        icon.className = isPlaying ? 'fa-solid fa-pause' : 'fa-solid fa-play';
+      }
     }
 
     // Sound Mute Toggle
     function toggleMute() {
       const video = document.getElementById('main-video');
+      if (!video) return;
       video.muted = !video.muted;
       updateSoundUI();
     }
 
     function changeVolume(val) {
       const video = document.getElementById('main-video');
+      if (!video) return;
       video.volume = parseFloat(val);
       video.muted = false;
       updateSoundUI();
@@ -3800,28 +3918,30 @@
       const video = document.getElementById('main-video');
       const icon = document.getElementById('sound-icon');
       const slider = document.getElementById('volume-slider');
+      if (!video || !icon) return;
 
       if (video.muted || video.volume === 0) {
         icon.className = 'fa-solid fa-volume-xmark';
-        slider.value = 0;
+        if (slider) slider.value = 0;
       } else if (video.volume < 0.5) {
         icon.className = 'fa-solid fa-volume-low';
-        slider.value = video.volume;
+        if (slider) slider.value = video.volume;
       } else {
         icon.className = 'fa-solid fa-volume-high';
-        slider.value = video.volume;
+        if (slider) slider.value = video.volume;
       }
     }
 
     // Fullscreen Toggle
     function toggleFullscreen() {
       const playerEl = document.getElementById('screen-player');
+      const icon = document.getElementById('fullscreen-icon');
       if (!document.fullscreenElement) {
-        playerEl.requestFullscreen?.() || playerEl.webkitRequestFullscreen?.();
-        document.getElementById('fullscreen-icon').className = 'fa-solid fa-compress';
+        playerEl?.requestFullscreen?.() || playerEl?.webkitRequestFullscreen?.();
+        if (icon) icon.className = 'fa-solid fa-compress';
       } else {
         document.exitFullscreen?.();
-        document.getElementById('fullscreen-icon').className = 'fa-solid fa-expand';
+        if (icon) icon.className = 'fa-solid fa-expand';
       }
     }
 
@@ -3830,8 +3950,10 @@
     mainVideo.addEventListener('timeupdate', () => {
       if (mainVideo.duration) {
         const pct = (mainVideo.currentTime / mainVideo.duration) * 100;
-        document.getElementById('seek-fill').style.width = `${pct}%`;
-        document.getElementById('time-display').textContent = `${formatTime(mainVideo.currentTime)} / ${formatTime(mainVideo.duration)}`;
+        const seekFill = document.getElementById('seek-fill');
+        const timeDisp = document.getElementById('time-display');
+        if (seekFill) seekFill.style.width = `${pct}%`;
+        if (timeDisp) timeDisp.textContent = `${formatTime(mainVideo.currentTime)} / ${formatTime(mainVideo.duration)}`;
 
         // Throttle watch progress saving to localStorage every 3 seconds
         const now = Date.now();
@@ -3842,7 +3964,14 @@
       }
     });
 
+    mainVideo.addEventListener('play', () => {
+      updatePlayPauseIcon(true);
+      showPlayerControls();
+    });
+
     mainVideo.addEventListener('pause', () => {
+      updatePlayPauseIcon(false);
+      showPlayerControls();
       if (activeItem && mainVideo.duration && !isNaN(mainVideo.currentTime)) {
         recordWatchProgress(activeItem, mainVideo.currentTime, mainVideo.duration);
       }
@@ -3850,6 +3979,7 @@
 
     function seekVideo(e) {
       const bar = document.getElementById('seek-bar');
+      if (!bar) return;
       const rect = bar.getBoundingClientRect();
       const pos = (e.clientX - rect.left) / rect.width;
       if (mainVideo.duration) {
@@ -3865,49 +3995,203 @@
     }
 
     // Auto-hide controls
-    function showPlayerControls() {
+    function showPlayerControls(forceFocusPlayPause = false) {
       const ctrl = document.getElementById('player-controls');
+      if (!ctrl) return;
       ctrl.classList.remove('autohide');
-      if (controlsTimer) clearTimeout(controlsTimer);
-      controlsTimer = setTimeout(() => {
-        ctrl.classList.add('autohide');
-      }, 4000);
+      if (controlsTimer) {
+        clearTimeout(controlsTimer);
+        controlsTimer = null;
+      }
+      const video = document.getElementById('main-video');
+      if (video && !video.paused) {
+        controlsTimer = setTimeout(() => {
+          ctrl.classList.add('autohide');
+        }, 4500);
+      }
+      if (forceFocusPlayPause) {
+        const playBtn = document.getElementById('btn-play-pause');
+        if (playBtn) playBtn.focus();
+      }
     }
 
     function handlePlayerMouseMove() {
       showPlayerControls();
     }
 
-    // Keyboard Shortcuts for Player
+    // Keyboard Shortcuts & D-Pad for Player & App
     window.addEventListener('keydown', (e) => {
       // Don't intercept when typing in form inputs
       if (['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
 
       const playerActive = document.getElementById('screen-player').classList.contains('active');
 
-      if (e.key === ' ' || e.code === 'Space') {
-        e.preventDefault();
-        if (playerActive) togglePlayPause();
-      } else if (e.key === 'ArrowLeft' || e.key === 'j' || e.key === 'J') {
-        if (playerActive) {
+      if (playerActive) {
+        // Space / Play-Pause shortcut
+        if (e.key === ' ' || e.code === 'Space') {
           e.preventDefault();
-          flashTime(-10);
+          togglePlayPause();
+          return;
         }
-      } else if (e.key === 'ArrowRight' || e.key === 'l' || e.key === 'L') {
-        if (playerActive) {
+
+        // Close player
+        if (e.key === 'Escape' || e.key === 'Backspace') {
           e.preventDefault();
-          flashTime(10);
+          closePlayer();
+          return;
         }
-      } else if (e.key === 'n' || e.key === 'N') {
-        if (playerActive) {
+
+        // Next Episode shortcut
+        if (e.key === 'n' || e.key === 'N') {
           e.preventDefault();
           playNextEpisode();
+          return;
         }
-      } else if (e.key === 'm' || e.key === 'M') {
-        if (playerActive) toggleMute();
-      } else if (e.key === 'f' || e.key === 'F') {
-        if (playerActive) toggleFullscreen();
-      } else if (e.key === 'Enter') {
+
+        // Sound Mute shortcut
+        if (e.key === 'm' || e.key === 'M') {
+          e.preventDefault();
+          toggleMute();
+          return;
+        }
+
+        // Fullscreen shortcut
+        if (e.key === 'f' || e.key === 'F') {
+          e.preventDefault();
+          toggleFullscreen();
+          return;
+        }
+
+        // Flash backward 10s keyboard shortcut (J)
+        if (e.key === 'j' || e.key === 'J') {
+          e.preventDefault();
+          flashTime(-10);
+          return;
+        }
+
+        // Flash forward 10s keyboard shortcut (L)
+        if (e.key === 'l' || e.key === 'L') {
+          e.preventDefault();
+          flashTime(10);
+          return;
+        }
+
+        const ctrl = document.getElementById('player-controls');
+        const isHidden = ctrl && ctrl.classList.contains('autohide');
+        const seekBar = document.getElementById('seek-bar');
+        const restartBtn = document.getElementById('btn-player-restart');
+        const resumeToast = document.getElementById('player-resume-toast');
+        const isResumeToastVisible = resumeToast && resumeToast.style.display !== 'none';
+        const isSeekVisible = document.getElementById('player-seek-container')?.style.display !== 'none';
+        const buttons = getPlayerNavigableButtons();
+        const active = document.activeElement;
+        const btnIdx = buttons.indexOf(active);
+        const isInButtonMode = (btnIdx !== -1) || (active === seekBar) || (active === restartBtn);
+
+        // OK / Center button on TV remote
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          if (isInButtonMode) {
+            showPlayerControls(false);
+            if (active === seekBar) {
+              togglePlayPause();
+            } else if (active && typeof active.click === 'function' && active !== document.body && document.getElementById('screen-player').contains(active)) {
+              active.click();
+            } else {
+              togglePlayPause();
+            }
+          } else {
+            // Default playback mode: toggle play/pause directly
+            togglePlayPause();
+            showPlayerControls(false);
+          }
+          return;
+        }
+
+        // D-Pad Remote Arrows (Up, Down, Left, Right)
+        if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) {
+          e.preventDefault();
+
+          // 1. When NOT in button mode:
+          // Left/Right purely seeks backward/forward without selecting any button.
+          // Up/Down enters button mode and stands selector on Play/Pause button!
+          if (!isInButtonMode) {
+            if (e.key === 'ArrowLeft') {
+              if (isSeekVisible) flashTime(-10);
+              showPlayerControls(false); // Keeps selector OFF buttons
+            } else if (e.key === 'ArrowRight') {
+              if (isSeekVisible) flashTime(10);
+              showPlayerControls(false); // Keeps selector OFF buttons
+            } else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+              // Selector stands on Play/Pause button
+              showPlayerControls(false);
+              const playBtn = document.getElementById('btn-play-pause');
+              if (playBtn) playBtn.focus();
+            }
+            return;
+          }
+
+          // 2. When IN button mode:
+          showPlayerControls(false); // Keep controls visible while moving between buttons
+
+          // A. If active element is Seek Bar
+          if (active === seekBar) {
+            if (e.key === 'ArrowLeft') {
+              flashTime(-10);
+            } else if (e.key === 'ArrowRight') {
+              flashTime(10);
+            } else if (e.key === 'ArrowDown') {
+              const playBtn = document.getElementById('btn-play-pause');
+              if (playBtn) playBtn.focus();
+              else buttons[0]?.focus();
+            } else if (e.key === 'ArrowUp') {
+              if (isResumeToastVisible && restartBtn) restartBtn.focus();
+            }
+            return;
+          }
+
+          // B. If active element is "Restart from beginning" toast link
+          if (active === restartBtn) {
+            if (e.key === 'ArrowDown') {
+              if (isSeekVisible && seekBar) seekBar.focus();
+              else document.getElementById('btn-play-pause')?.focus();
+            }
+            return;
+          }
+
+          // C. If active element is in the bottom buttons row
+          if (btnIdx !== -1) {
+            if (e.key === 'ArrowRight') {
+              if (btnIdx < buttons.length - 1) {
+                buttons[btnIdx + 1].focus();
+              }
+            } else if (e.key === 'ArrowLeft') {
+              if (btnIdx > 0) {
+                buttons[btnIdx - 1].focus();
+              }
+            } else if (e.key === 'ArrowUp') {
+              if (isSeekVisible && seekBar) {
+                seekBar.focus();
+              } else if (isResumeToastVisible && restartBtn) {
+                restartBtn.focus();
+              }
+            } else if (e.key === 'ArrowDown') {
+              // Pressing Down while on button row exits button mode
+              try { active.blur(); } catch (err) {}
+              const video = document.getElementById('main-video');
+              if (video && !video.paused) {
+                ctrl.classList.add('autohide');
+              }
+            }
+            return;
+          }
+
+          return;
+        }
+      }
+
+      // Non-player screen shortcuts
+      if (e.key === 'Enter') {
         if (!playerActive && document.activeElement) {
           const clickTarget = document.activeElement.closest?.('.item-card, .episode-card, .season-tab-btn, .cat-btn, .nav-tab, .playlist-item, .playlist-action-btn, .playlist-add-btn, .btn-paste-helper') ||
             (typeof document.activeElement.click === 'function' && document.activeElement.tagName !== 'BODY' ? document.activeElement : null);
@@ -3917,10 +4201,7 @@
           }
         }
       } else if (e.key === 'Escape' || e.key === 'Backspace') {
-        if (playerActive) {
-          e.preventDefault();
-          closePlayer();
-        } else if (document.getElementById('series-modal-backdrop')?.classList.contains('open')) {
+        if (document.getElementById('series-modal-backdrop')?.classList.contains('open')) {
           e.preventDefault();
           closeSeriesModal();
         } else if (document.getElementById('playlist-dropdown')?.classList.contains('open')) {
@@ -4227,9 +4508,12 @@
           const idx = cards.indexOf(active);
           const gridContainer = document.getElementById('grid-container');
           if (idx !== -1) {
-            const cardWidth = (cards.length > 0 && cards[0].offsetWidth > 0) ? (cards[0].offsetWidth + 14) : 200;
-            const gridWidth = grid.offsetWidth || 1000;
-            const cols = Math.max(1, Math.floor(gridWidth / cardWidth));
+            let cols = cards.findIndex((c, i) => i > 0 && (c.offsetTop > cards[0].offsetTop + 5));
+            if (cols <= 0) {
+              const cardWidth = (cards.length > 0 && cards[0].offsetWidth > 0) ? (cards[0].offsetWidth + 14) : 200;
+              const gridWidth = grid?.offsetWidth || 1000;
+              cols = Math.max(1, Math.floor(gridWidth / cardWidth));
+            }
 
             if (e.key === 'ArrowDown') {
               const nextIdx = idx + cols;
@@ -4254,7 +4538,8 @@
                 activeNav?.focus();
               }
             } else if (e.key === 'ArrowLeft') {
-              if (idx % cols === 0) {
+              const isFirstInRow = (idx === 0) || (cards[idx - 1] && (cards[idx].offsetTop > cards[idx - 1].offsetTop + 5));
+              if (isFirstInRow) {
                 e.preventDefault();
                 const activeCat = catSidebar?.querySelector('.cat-btn.active') || catButtons[0];
                 activeCat?.focus();
@@ -4265,7 +4550,8 @@
                 scrollElementIntoContainer(cards[idx - 1], gridContainer);
               }
             } else if (e.key === 'ArrowRight') {
-              if ((idx + 1) % cols !== 0 && (idx + 1) < cards.length) {
+              const isLastInRow = (idx === cards.length - 1) || (cards[idx + 1] && (cards[idx + 1].offsetTop > cards[idx].offsetTop + 5));
+              if (!isLastInRow && (idx + 1) < cards.length) {
                 e.preventDefault();
                 cards[idx + 1].focus();
                 scrollElementIntoContainer(cards[idx + 1], gridContainer);
@@ -4493,6 +4779,7 @@
 
     window.handleRemoteKey = function(key, text) {
       const activeEl = document.activeElement;
+      const playerActive = document.getElementById('screen-player')?.classList.contains('active');
 
       if (key === 'UP') {
         window.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true }));
@@ -4503,7 +4790,9 @@
       } else if (key === 'RIGHT') {
         window.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
       } else if (key === 'OK') {
-        if (activeEl && typeof activeEl.click === 'function' && activeEl.tagName !== 'BODY') {
+        if (playerActive) {
+          window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+        } else if (activeEl && typeof activeEl.click === 'function' && activeEl.tagName !== 'BODY') {
           activeEl.click();
         } else {
           window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
@@ -4511,28 +4800,36 @@
       } else if (key === 'BACK') {
         window.handleAndroidTvBack();
       } else if (key === 'HOME') {
+        if (playerActive) closePlayer();
         switchSection('live');
       } else if (key === 'PLAY') {
-        const video = document.getElementById('video-player');
-        if (video) {
-          if (video.paused) video.play(); else video.pause();
-        }
+        togglePlayPause();
       } else if (key === 'MUTE') {
-        const video = document.getElementById('video-player');
-        if (video) video.muted = !video.muted;
+        toggleMute();
+      } else if (key === 'FAST_FORWARD') {
+        flashTime(10);
+      } else if (key === 'REWIND') {
+        flashTime(-10);
+      } else if (key === 'NEXT_EPISODE') {
+        playNextEpisode();
       } else if (key === 'SECTION_LIVE') {
+        if (playerActive) closePlayer();
         switchSection('live');
       } else if (key === 'SECTION_MOVIES') {
+        if (playerActive) closePlayer();
         switchSection('movies');
       } else if (key === 'SECTION_SERIES') {
+        if (playerActive) closePlayer();
         switchSection('series');
       } else if (key === 'SECTION_FAV') {
+        if (playerActive) closePlayer();
         switchSection('favorites');
       } else if (key === 'TEXT' && text) {
         if (activeEl && (activeEl.tagName === 'INPUT' || activeEl.tagName === 'TEXTAREA')) {
           activeEl.value = text;
           activeEl.dispatchEvent(new Event('input', { bubbles: true }));
         } else {
+          if (playerActive) closePlayer();
           switchSection('search');
           const searchInput = document.getElementById('global-search-input');
           if (searchInput) {
