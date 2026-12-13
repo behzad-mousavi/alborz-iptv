@@ -229,7 +229,10 @@ class MainActivity : ComponentActivity(), RemoteEventListener {
         if (event.keyCode == KeyEvent.KEYCODE_BACK && event.action == KeyEvent.ACTION_UP) {
             webView.evaluateJavascript("window.handleAndroidTvBack ? window.handleAndroidTvBack() : false") { result ->
                 if (result != "true") {
-                    super.onBackPressed()
+                    // Root level: close the app completely and remove it from
+                    // recents so the next launch always starts fresh (splash →
+                    // mode picker) instead of restoring the last page.
+                    finishAndRemoveTask()
                 }
             }
             return true

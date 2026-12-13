@@ -131,6 +131,8 @@ class LocalProxyServer(
                 handleRemoteCredentialsRequest(method, headers, input, output)
             } else if (cleanPath == "/api/remote/status") {
                 handleRemoteStatusRequest(method, output)
+            } else if (cleanPath.startsWith("/api/head")) {
+                handleHeadRequest(fullPath, output)
             } else if (cleanPath.startsWith("/api/proxy")) {
                 handleProxyRequest(fullPath, headers, output)
             } else {
@@ -212,6 +214,65 @@ class LocalProxyServer(
                 sendError(output, 405, "Method Not Allowed")
             }
         }
+    }
+
+    // Lightweight HEAD health-check (used by the web UI to pre-validate party-mode photos)
+    private fun handleHeadRequest(pathWithQuery: String, output: OutputStream) {
+        val urlParamIdx = pathWithQuery.indexOf("url=")
+        if (urlParamIdx == -1) {
+            sendError(output, 400, "Missing url query param")
+            return
+        }
+        val rawUrl = pathWithQuery.substring(urlParamIdx + 4)
+        val targetUrl = try {
+            URLDecoder.decode(rawUrl, "UTF-8")
+        } catch (_: Exception) {
+            rawUrl
+        }
+        if (!targetUrl.startsWith("http://", ignoreCase = true) && !targetUrl.startsWith("https://", ignoreCase = true)) {
+            sendError(output, 400, "Invalid target url")
+            return
+        }
+
+        val ok = try {
+            val req = Request.Builder()
+                .url(targetUrl)
+                .head()
+                .header("User-Agent", "AlborzIPTV/1.2")
+                .build()
+            okHttpClient.newCall(req).execute().use { resp ->
+                var code = resp.code
+                var location = resp.header("Location")
+                var depth = 0
+                // Follow up to 3 redirects manually (googleusercontent occasionally 301s)
+                while ((code == 301 || code == 302) && location != null && depth < 3) {
+                    depth++
+                    val follow = Request.Builder()
+                        .url(location)
+                        .head()
+                        .header("User-Agent", "AlborzIPTV/1.2")
+                        .build()
+                    okHttpClient.newCall(follow).execute().use { r2 ->
+                        code = r2.code
+                        location = r2.header("Location")
+                    }
+                }
+                code in 200..399
+            }
+        } catch (_: Exception) {
+            false
+        }
+
+        val body = "{\"ok\":$ok}".toByteArray(Charsets.UTF_8)
+        val writer = PrintWriter(OutputStreamWriter(output, "UTF-8"))
+        writer.print("HTTP/1.1 ${if (ok) 200 else 502} ${if (ok) "OK" else "Bad Gateway"}\r\n")
+        writer.print("Content-Type: application/json; charset=UTF-8\r\n")
+        writer.print("Access-Control-Allow-Origin: *\r\n")
+        writer.print("Content-Length: ${body.size}\r\n")
+        writer.print("Connection: close\r\n\r\n")
+        writer.flush()
+        output.write(body)
+        output.flush()
     }
 
     private fun handleProxyRequest(pathWithQuery: String, requestHeaders: Map<String, String>, output: OutputStream) {

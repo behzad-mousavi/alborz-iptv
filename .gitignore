@@ -28,3 +28,10 @@ tv-remote
 web-preview/.cache/
 macos-app/web/.cache/
 
+
+# ZCode session data
+.zcode/
+
+# TV install APKs (binaries shipped via GitHub Releases)
+tv-install/apk/
+release-artifacts/

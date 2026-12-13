@@ -656,6 +656,33 @@ const server = http.createServer((req, res) => {
   }
 
   // Xtream Codes API Proxy
+  // Lightweight HEAD health-check (used to pre-validate party-mode backdrop photos)
+  if (parsedUrl.pathname === '/api/head') {
+    const targetUrl = parsedUrl.query.url;
+    const cors = { 'Access-Control-Allow-Origin': '*', 'Content-Type': 'application/json' };
+    const headCheck = (u, depth, cb) => {
+      if (!u || depth > 3) return cb(false);
+      const lib = u.startsWith('https') ? require('https') : require('http');
+      const r = lib.request(u, { method: 'HEAD', timeout: 8000, headers: { 'User-Agent': 'AlborzIPTV/1.2' } }, (up) => {
+        const loc = up.headers && up.headers.location;
+        if (loc && (up.statusCode === 301 || up.statusCode === 302)) { up.resume(); return headCheck(loc, depth + 1, cb); }
+        up.resume();
+        cb(up.statusCode >= 200 && up.statusCode < 400);
+      });
+      r.on('error', () => cb(false));
+      r.on('timeout', () => r.destroy());
+      r.end();
+    };
+    if (!targetUrl) { res.writeHead(400, cors); res.end(JSON.stringify({ error: 'Missing url' })); return; }
+    headCheck(targetUrl, 0, (ok) => {
+      if (!res.headersSent) {
+        res.writeHead(ok ? 200 : 502, cors);
+        res.end(JSON.stringify({ ok: !!ok }));
+      }
+    });
+    return;
+  }
+
   if (parsedUrl.pathname === '/api/proxy') {
     const targetUrl = parsedUrl.query.url;
     if (!targetUrl) {
