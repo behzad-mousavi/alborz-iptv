@@ -4,7 +4,7 @@
 
 # Alborz IPTV 🏔️
 
-**Alborz IPTV** is a smart entertainment player crafted for **Android TV / Google TV**, **macOS Desktop**, and **Windows Desktop**, featuring Xtream Codes API integration, Live TV, Movies, Series with full episode management, and native 10-foot D-Pad remote navigation.
+**Alborz IPTV** is a smart entertainment player crafted for **Android TV / Google TV**, **macOS Desktop**, and **Windows Desktop**, featuring Xtream Codes API integration, Live TV, Movies, Series with full episode management, a free **Party Mode** music & ambient-photo experience, and native 10-foot D-Pad remote navigation.
 
 ---
 
@@ -22,6 +22,13 @@ Although mobile/TV development is outside my primary tech stack, I created this 
   - **Android TV / Google TV**: Native Leanback TV launcher integration, D-Pad remote navigation, hardware-accelerated playback.
   - **macOS Desktop**: Native Electron desktop application packaged as Apple Silicon (`arm64`) and Intel (`x64`) DMG.
   - **Windows Desktop**: Standalone desktop application packaged as both a Setup installer (`.exe`) and portable standalone package (`.zip`).
+- **"What's the Vibe?" Startup Screen**:
+  - A clean mode picker right after splash — pick your IPTV account, jump into free channels, or start a party.
+  - Saved accounts appear as profile cards alongside **Free Channels** and **Party Mode** — no login required to enjoy either.
+- **🎵 Party Mode (Free Music & Ambient Art)**:
+  - Free live radio across 6 genres: Iranian Pop, Euro Dance, Classical, House & EDM, Chill & Lo-Fi, and 80s Pop Hits — 33 stations, no account needed.
+  - Crossfading Google TV backdrop photography with a live clock, EQ visualizer, and a pure **Screensaver View** for ambient TV.
+  - Self-healing photo engine: every backdrop is health-checked (with pre-validation, timeouts, and a persistent dead-list) so the slideshow never stalls on broken images.
 - **Curated Free Channels & Guest Mode**:
   - Instant guest access without requiring an IPTV account or credentials.
   - Curated collection of high-definition free live streams (Persian news and entertainment, international news, sports, and documentaries).
@@ -76,21 +83,21 @@ Although mobile/TV development is outside my primary tech stack, I created this 
 
 | Remote Key | Action |
 | --- | --- |
-| **D-Pad Directional (↑ ↓ ← →)** | Navigate categories, content grid, seasons, and episodes |
-| **D-Pad Center / OK** | Select item / Play channel / Load season or episode |
+| **D-Pad Directional (↑ ↓ ← →)** | Navigate the vibe picker, Party Mode (genres / stations / controls), categories, content grid, seasons, and episodes |
+| **D-Pad Center / OK** | Select item / Play channel or station / Load season or episode |
 | **D-Pad UP / DOWN** *(In Player)* | Quick switch to Next / Previous Channel |
-| **Back / Esc** | Exit player / Dismiss modal / Return to content grid |
+| **Back / Esc** | Exit player → dismiss modal → leave Party Mode → back to vibe picker → **fully exit app** (fresh start next launch) |
 
 ---
 
 ## 📦 Releases
 
 Pre-built binaries are available under [GitHub Releases](../../releases):
-- **Android TV APK**: `iptv.apk` (Install via Downloader app or ADB)
-- **macOS Apple Silicon**: `Alborz-IPTV-macos-arm64.dmg`
-- **macOS Intel**: `Alborz-IPTV-macos-x64.dmg`
-- **Windows Setup Installer**: `Alborz-IPTV-Setup-1.1.0.exe`
-- **Windows Portable**: `Alborz-IPTV-windows-x64.zip`
+- **Android TV APK**: `Alborz-IPTV-v2.0.0-android-tv.apk` (Install via Downloader app or ADB)
+- **macOS Apple Silicon**: `Alborz-IPTV-macos-arm64-v2.0.0.dmg`
+- **Windows Portable (x64)**: `Alborz-IPTV-v2.0.0-win32-x64.zip` (unsigned — right-click → Open on first launch)
+
+> Tip: to sideload the APK straight onto your TV, run `node tv-install/server.js` from the repo root and open `http://<your-mac-ip>:8000` in the TV's browser.
 
 ---
 
@@ -107,7 +114,10 @@ Pre-built binaries are available under [GitHub Releases](../../releases):
 cd macos-app
 npm install
 
-# Build macOS DMG packages (arm64 & x64)
+# Build + package the macOS arm64 DMG
+npm run dmg:mac
+
+# Or just package (unpacked .app bundles, arm64 & x64)
 npm run pack:mac
 
 # Build Windows x64 package
