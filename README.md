@@ -46,7 +46,7 @@ Although mobile/TV development is outside my primary tech stack, I created this 
   - Light and Dark mode toggle.
   - Fast search across channels, movies, and series.
 - **Wireless Web Remote & Keyboard Passthrough**:
-  - Control your TV directly from your laptop or phone on local Wi-Fi via `http://<device-ip>:9876/remote` (or laptop companion `http://localhost:8080/remote`).
+  - Control your TV directly from your laptop or phone on local Wi-Fi — see [🔌 Wireless Remote](#-wireless-remote) below for launch instructions.
   - **Laptop Keyboard Control**: Use your laptop's physical keyboard (`↑`, `↓`, `←`, `→`, `Enter`, `Esc`, `Space`, `H`, `M`) to control TV navigation and playback.
   - **One-Click Credentials Sender**: Paste Xtream server URL, username, and password from your laptop directly into the TV app.
 - **Brand & Logo**:
@@ -55,6 +55,11 @@ Although mobile/TV development is outside my primary tech stack, I created this 
 ---
 
 ## 📸 Screenshots
+
+### 🎬 "What's the Vibe?" Startup Mode Picker
+<p align="center">
+  <img src="assets/screenshots/vibe-picker.png" alt="What's the Vibe startup mode picker with Free Channels, Party Mode and Add account cards" width="100%" />
+</p>
 
 ### 📺 10-Foot Television & Desktop Interface
 <p align="center">
@@ -87,6 +92,18 @@ Although mobile/TV development is outside my primary tech stack, I created this 
 | **D-Pad Center / OK** | Select item / Play channel or station / Load season or episode |
 | **D-Pad UP / DOWN** *(In Player)* | Quick switch to Next / Previous Channel |
 | **Back / Esc** | Exit player → dismiss modal → leave Party Mode → back to vibe picker → **fully exit app** (fresh start next launch) |
+
+---
+
+## 🔌 Wireless Remote
+
+The app runs a tiny web server on your TV that serves a keyboard/remote page — control the TV from any laptop or phone on the same Wi-Fi network:
+
+1. **Launch Alborz IPTV on your Android TV.** The app's in-screen banner shows the current remote URL (device IP + port), e.g. `http://192.168.1.42:9876/remote`.
+2. **Open that URL in a browser on your laptop or phone** (same Wi-Fi). If the banner is gone, find your TV's IP in *Settings → Network* and try ports shown on the banner.
+3. Use your keyboard (`↑ ↓ ← →`, `Enter`, `Esc`, `Space`, `H`, `M`) or the on-screen buttons to drive the TV — navigation, playback, volume, and the **Credentials Sender** to paste Xtream login details directly into the TV app.
+
+> The remote page is served by the app's built-in local proxy server — no extra app or pairing needed.
 
 ---
 
